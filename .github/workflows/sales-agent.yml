@@ -22,6 +22,9 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SALES_AGENT_D1_ID: ${{ secrets.SALES_AGENT_D1_ID }}
       CRM_D1_ID: ${{ secrets.CRM_D1_ID }}
+      MAIL_BRIDGE_URL: ${{ secrets.MAIL_BRIDGE_URL }}
+      MAIL_BRIDGE_TOKEN: ${{ secrets.MAIL_BRIDGE_TOKEN }}
+      OWNER_REPORT_EMAIL: ${{ secrets.OWNER_REPORT_EMAIL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
