@@ -16,13 +16,17 @@ async function polarRequest<T>(
   path: string,
   options: { method?: 'GET' | 'POST'; body?: unknown } = {}
 ): Promise<T> {
+  const method = options.method || 'GET';
+  if (method !== 'GET' && !(method === 'POST' && path === '/checkouts')) {
+    throw new Error('POLAR_CATALOG_MUTATION_DISABLED: Polar is payments-only; catalog mutations are permanently blocked.');
+  }
   const token = getPolarToken();
   if (!token) {
     throw new Error('POLAR_ACCESS_TOKEN is not configured in Settings > Secrets.');
   }
 
   const res = await fetch(`${POLAR_API_BASE}${path}`, {
-    method: options.method || 'GET',
+    method,
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
