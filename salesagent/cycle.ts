@@ -103,6 +103,10 @@ async function main() {
 
   // Record inbox events as observations, never as revenue or confirmed sales.
   for (const msg of inbound.slice(0, 100)) {
+    const seen = await d1(SALES_DB,
+      "SELECT id FROM events WHERE type='inbound_message_observed' AND ref=? LIMIT 1",
+      [String(msg.id)]);
+    if (seen.length) continue;
     await d1(SALES_DB,
       "INSERT INTO events (ts,day,type,ref,confirm_level,detail) VALUES (?,?,?,?,?,?)",
       [String(msg.createdAt || now), day, 'inbound_message_observed', String(msg.id), 2,
@@ -133,11 +137,32 @@ async function main() {
     'No outbound messages were sent by this initial safe cycle. Drafts require review and a verified consent match; no cold outreach or unverified contact data is used.',
   ].join('\n');
 
+  const mailUrl = (process.env.MAIL_BRIDGE_URL || '').trim().replace(/\\/+$/, '');
+  const mailToken = (process.env.MAIL_BRIDGE_TOKEN || '').trim();
+  const ownerEmail = (process.env.OWNER_REPORT_EMAIL || '').trim();
+  if (mailUrl && mailToken && ownerEmail) {
+    try {
+      const mailRes = await fetch(`${mailUrl}/api/email/send`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${mailToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: ownerEmail, subject: `PlayBeat Sales Agent report — ${day}`, text: report }),
+      });
+      if (!mailRes.ok) throw new Error(`Mail bridge HTTP ${mailRes.status}: ${(await mailRes.text()).slice(0, 300)}`);
+      checks.owner_report_email = 'sent';
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+      checks.owner_report_email = 'failed';
+    }
+  } else {
+    checks.owner_report_email = 'skipped (MAIL_BRIDGE_URL, MAIL_BRIDGE_TOKEN and OWNER_REPORT_EMAIL must all be configured)';
+  }
+
   await d1(SALES_DB,
     "INSERT INTO reports (day,markdown,json,created_at) VALUES (?,?,?,?) ON CONFLICT(day) DO UPDATE SET markdown=excluded.markdown,json=excluded.json,created_at=excluded.created_at",
     [day, report, JSON.stringify({ day, now, checks, scannedMessages, createdDrafts, skippedNoConsent, sentCount, pendingPayments, verifiedSalesCount, errors }), now]);
 
   console.log(report);
+
 }
 
 main().catch((error) => {
