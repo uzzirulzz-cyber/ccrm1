@@ -1,0 +1,35 @@
+name: PlayBeat Sales Agent
+
+# Pakistan Standard Time: 00:00, 08:00, 16:00 = UTC 19:00, 03:00, 11:00.
+on:
+  schedule:
+    - cron: '0 3,11,19 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: playbeat-sales-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SALES_AGENT_D1_ID: ${{ secrets.SALES_AGENT_D1_ID }}
+      CRM_D1_ID: ${{ secrets.CRM_D1_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run D1-backed sales cycle
+        run: npx tsx salesagent/cycle.ts
