@@ -8,7 +8,7 @@ import type {
   TradeAssetSymbol,
 } from '../src/types.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'playbeat-data') : path.resolve(process.cwd(), '.data');
 const DB_FILE = path.join(DATA_DIR, 'playbeat-db.json');
 
 export const INITIAL_MARKET_PRICES: Record<AssetSymbol, number> = {
