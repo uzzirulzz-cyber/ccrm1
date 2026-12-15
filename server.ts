@@ -1361,12 +1361,18 @@ async function bootstrap() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`PLAYBEAT GLOBAL ECOSYSTEM server running on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-bootstrap().catch((err) => {
-  console.error('Failed to start PlayBeat server:', err);
-  process.exit(1);
-});
+export const appPromise = bootstrap();
+
+if (!process.env.VERCEL) {
+  appPromise.then((app) => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`PLAYBEAT GLOBAL ECOSYSTEM server running on http://0.0.0.0:${PORT}`);
+    });
+  }).catch((err) => {
+    console.error('Failed to start PlayBeat server:', err);
+    process.exit(1);
+  });
+}
