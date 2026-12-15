@@ -78,10 +78,16 @@ async function main() {
       skippedNoConsent++;
       continue;
     }
-    const duplicate = await d1(SALES_DB,
-      "SELECT id FROM outreach WHERE lead_id=? AND kind='fu1' AND status IN ('draft','sent') LIMIT 1",
-      [lead.id]);
-    if (duplicate.length) continue;
+    const [duplicate, priorContact] = await Promise.all([
+      d1(SALES_DB,
+        "SELECT id FROM outreach WHERE lead_id=? AND kind='fu1' AND status IN ('draft','sent') LIMIT 1",
+        [lead.id]),
+      d1(SALES_DB,
+        "SELECT id FROM outreach WHERE lead_id=? AND kind='first' AND status='sent' LIMIT 1",
+        [lead.id]),
+    ]);
+    // Never create a follow-up unless an initial contact is recorded as sent.
+    if (duplicate.length || !priorContact.length) continue;
 
     const subject = `Following up — ${lead.business}`;
     const body = [
