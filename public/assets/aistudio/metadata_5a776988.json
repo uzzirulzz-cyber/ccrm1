@@ -1,0 +1,6 @@
+{
+  "name": "Apex Crypto Trading Platform",
+  "description": "A premium crypto trading application featuring real-time market data, interactive charting, and portfolio management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

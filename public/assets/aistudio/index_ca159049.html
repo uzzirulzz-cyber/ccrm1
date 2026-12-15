@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="leadpulseAdmin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadPulse 21 — Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body ng-controller="DashboardCtrl as vm">
+
+<aside class="lp-sidebar" ng-class="{open: vm.sidebarOpen}">
+  <div class="lp-brand">
+    <span class="glyphicon glyphicon-dashboard"></span>
+    <div>
+      <strong>LeadPulse 21</strong>
+      <small>Admin Dashboard</small>
+    </div>
+  </div>
+
+  <ul class="lp-nav">
+    <li ng-class="{active: vm.view === 'overview'}">
+      <a href="" ng-click="vm.go('overview')">
+        <span class="glyphicon glyphicon-stats"></span> Overview
+      </a>
+    </li>
+    <li ng-class="{active: vm.view === 'leads'}">
+      <a href="" ng-click="vm.go('leads')">
+        <span class="glyphicon glyphicon-list"></span> Leads
+        <span class="badge pull-right">{{vm.ws.leads.length}}</span>
+      </a>
+    </li>
+    <li ng-class="{active: vm.view === 'pipeline'}">
+      <a href="" ng-click="vm.go('pipeline')">
+        <span class="glyphicon glyphicon-random"></span> Pipeline
+      </a>
+    </li>
+    <li ng-class="{active: vm.view === 'campaigns'}">
+      <a href="" ng-click="vm.go('campaigns')">
+        <span class="glyphicon glyphicon-bullhorn"></span> Campaigns
+      </a>
+    </li>
+    <li ng-class="{active: vm.view === 'settings'}">
+      <a href="" ng-click="vm.go('settings')">
+        <span class="glyphicon glyphicon-cog"></span> Settings
+      </a>
+    </li>
+  </ul>
+
+  <div class="lp-sidebar-footer">
+    <p class="text-muted">Demo workspace — all seed data is fictional and stored only in your browser.</p>
+    <p class="text-muted">AngularJS + <a href="https://github.com/angular-ui/bootstrap" target="_blank" rel="noopener">angular-ui/bootstrap</a> 2.5.6</p>
+  </div>
+</aside>
+
+<div class="lp-backdrop" ng-show="vm.sidebarOpen" ng-click="vm.sidebarOpen = false"></div>
+
+<main class="lp-main">
+  <header class="lp-topbar">
+    <button type="button" class="btn btn-default btn-sm lp-sidebar-toggle" ng-click="vm.sidebarOpen = !vm.sidebarOpen" aria-label="Toggle navigation">
+      <span class="glyphicon glyphicon-menu-hamburger"></span>
+    </button>
+    <h1>{{vm.viewTitle()}}</h1>
+    <div class="lp-topbar-actions">
+      <button class="btn btn-default btn-sm" ng-click="vm.resetDemo()" uib-tooltip="Restore the fictional demo dataset" tooltip-placement="bottom">
+        <span class="glyphicon glyphicon-refresh"></span> Reset demo data
+      </button>
+      <button class="btn btn-primary btn-sm" ng-click="vm.addLead()">
+        <span class="glyphicon glyphicon-plus"></span> Add Lead
+      </button>
+    </div>
+  </header>
+
+  <div class="container-fluid lp-content">
+    <div uib-alert ng-repeat="a in vm.alerts" class="alert alert-{{a.type}}" close="vm.closeAlert($index)" dismiss-on-timeout="4500">{{a.msg}}</div>
+
+    <!-- ============ OVERVIEW ============ -->
+    <div ng-if="vm.view === 'overview'">
+      <div class="row">
+        <div class="col-xs-6 col-md-3">
+          <div class="lp-stat">
+            <span class="lp-stat-icon bg-primary"><span class="glyphicon glyphicon-user"></span></span>
+            <div><em>Total leads</em><strong>{{vm.stats.total}}</strong></div>
+          </div>
+        </div>
+        <div class="col-xs-6 col-md-3">
+          <div class="lp-stat">
+            <span class="lp-stat-icon bg-success"><span class="glyphicon glyphicon-ok"></span></span>
+            <div><em>Qualified+</em><strong>{{vm.stats.qualifiedPlus}}</strong></div>
+          </div>
+        </div>
+        <div class="col-xs-6 col-md-3">
+          <div class="lp-stat">
+            <span class="lp-stat-icon bg-info"><span class="glyphicon glyphicon-send"></span></span>
+            <div><em>Contact rate</em><strong>{{vm.stats.contactRate}}%</strong></div>
+          </div>
+        </div>
+        <div class="col-xs-6 col-md-3">
+          <div class="lp-stat">
+            <span class="lp-stat-icon bg-warning"><span class="glyphicon glyphicon-piggy-bank"></span></span>
+            <div><em>Open pipeline</em><strong>{{vm.stats.pipelineValue | currency:'$':0}}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="panel panel-default">
+            <div class="panel-heading"><strong>Stage distribution</strong></div>
+            <div class="panel-body">
+              <div class="lp-stage-row" ng-repeat="s in vm.stageList">
+                <span class="lp-stage-name"><span class="label" ng-class="vm.stageClass(s.name)">{{s.name}}</span></span>
+                <uib-progress class="lp-stage-bar">
+                  <uib-bar value="s.pct" type="{{s.bar}}"></uib-bar>
+                </uib-progress>
+                <span class="badge">{{s.count}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel panel-default">
+            <div class="panel-heading"><strong>Conversion funnel</strong> <small class="text-muted">(share of all leads reaching each stage)</small></div>
+            <div class="panel-body">
+              <div class="lp-stage-row" ng-repeat="f in vm.funnel">
+                <span class="lp-stage-name">{{f.label}}</span>
+                <uib-progress class="lp-stage-bar">
+                  <uib-bar value="f.pct" type="{{f.bar}}"></uib-bar>
+                </uib-progress>
+                <span class="badge">{{f.pct}}%</span>
+              </div>
+              <hr>
+              <p class="text-muted">
+                Won to date: <strong>{{vm.stats.wonValue | currency:'$':0}}</strong> across {{vm.stageCounts.Won || 0}} won lead(s) &middot; Average score: <strong>{{vm.stats.avgScore}}</strong>/100
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="panel panel-default">
+            <div class="panel-heading"><strong>Recent activity</strong></div>
+            <ul class="list-group">
+              <li class="list-group-item" ng-repeat="e in vm.ws.activity | limitTo:8">
+                <span class="glyphicon glyphicon-{{e.icon}} text-muted"></span>
+                {{e.text}}
+                <span class="text-muted pull-right">{{vm.timeAgo(e.ts)}}</span>
+              </li>
+              <li class="list-group-item text-muted" ng-if="!vm.ws.activity.length">No activity yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LEADS ============ -->
+    <div ng-if="vm.view === 'leads'">
+      <div class="panel panel-default">
+        <div class="panel-body lp-toolbar">
+          <div class="row">
+            <div class="col-sm-5">
+              <div class="input-group">
+                <span class="input-group-addon"><span class="glyphicon glyphicon-search"></span></span>
+                <input type="text" class="form-control" placeholder="Search name, company or email…" ng-model="vm.q" ng-change="vm.page = 1">
+              </div>
+            </div>
+            <div class="col-sm-7 text-right">
+              <div class="btn-group" data-toggle="buttons">
+                <label class="btn btn-default btn-sm" ng-model="vm.stageFilter" uib-btn-radio="''" ng-change="vm.page = 1">All</label>
+                <label class="btn btn-default btn-sm" ng-repeat="s in vm.stages" ng-model="vm.stageFilter" uib-btn-radio="s" ng-change="vm.page = 1">{{s}}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover lp-table">
+            <thead>
+              <tr>
+                <th class="lp-sortable" ng-click="vm.sortBy('name')">Lead <span class="glyphicon" ng-class="vm.sortIcon('name')"></span></th>
+                <th class="lp-sortable" ng-click="vm.sortBy('stage')">Stage <span class="glyphicon" ng-class="vm.sortIcon('stage')"></span></th>
+                <th class="lp-sortable" ng-click="vm.sortBy('score')">Score <span class="glyphicon" ng-class="vm.sortIcon('score')"></span></th>
+                <th class="lp-sortable" ng-click="vm.sortBy('value')">Value <span class="glyphicon" ng-class="vm.sortIcon('value')"></span></th>
+                <th class="lp-sortable" ng-click="vm.sortBy('followUp')">Next follow-up <span class="glyphicon" ng-class="vm.sortIcon('followUp')"></span></th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="l in vm.pagedLeads()">
+                <td>
+                  <strong>{{l.name}}</strong>
+                  <br><small class="text-muted">{{l.company}}</small>
+                </td>
+                <td><span class="label" ng-class="vm.stageClass(l.stage)">{{l.stage}}</span></td>
+                <td class="lp-score">
+                  <span uib-rating ng-model="l.stars" max="5" read-only="true" aria-label="Lead score"></span>
+                  <small class="text-muted">{{l.score}}/100</small>
+                </td>
+                <td>{{l.value | currency:'$':0}}</td>
+                <td>
+                  <span ng-if="l.followUp">{{l.followUp | date:'mediumDate'}}</span>
+                  <span ng-if="!l.followUp" class="text-muted">—</span>
+                </td>
+                <td class="text-right lp-actions">
+                  <button class="btn btn-xs btn-default" ng-click="vm.editLead(l)" uib-tooltip="Edit lead" tooltip-placement="top">
+                    <span class="glyphicon glyphicon-pencil"></span>
+                  </button>
+                  <button class="btn btn-xs btn-danger" ng-click="vm.deleteLead(l)" uib-tooltip="Delete lead" tooltip-placement="top">
+                    <span class="glyphicon glyphicon-trash"></span>
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="!vm.filtered.length">
+                <td colspan="6">
+                  <div class="alert alert-info" style="margin-bottom:0">No leads match the current search / stage filter.</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-footer clearfix" ng-if="vm.filtered.length">
+          <div class="row">
+            <div class="col-sm-4">
+              <select class="form-control input-sm" ng-model="vm.perPage" ng-change="vm.setPerPage()" ng-options="n for n in vm.perPageOptions">
+                <option value="">rows per page</option>
+              </select>
+            </div>
+            <div class="col-sm-8 text-right">
+              <ul uib-pagination total-items="vm.filtered.length" ng-model="vm.page" items-per-page="vm.perPage"
+                  max-size="7" boundary-link-numbers="true" rotate="true" class="pagination pagination-sm"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PIPELINE ============ -->
+    <div ng-if="vm.view === 'pipeline'">
+      <div class="row" ng-repeat="row in vm.pipelineRows">
+        <div class="col-xs-12 col-md-4" ng-repeat="s in row">
+          <div class="panel panel-default lp-pipeline-col">
+            <div class="panel-heading">
+              <span class="label" ng-class="vm.stageClass(s)">{{s}}</span>
+              <span class="badge pull-right">{{vm.stageCounts[s] || 0}}</span>
+            </div>
+            <div class="panel-body">
+              <div class="lp-card" ng-repeat="l in vm.ws.leads | filter:{stage: s} | orderBy: '-value'">
+                <strong>{{l.name}}</strong>
+                <small class="text-muted">{{l.company}}</small>
+                <div class="clearfix">
+                  <span class="text-muted">{{l.value | currency:'$':0}}</span>
+                  <span class="label" ng-class="vm.stageClass(l.stage)" style="margin-left:6px" ng-if="l.followUp">{{l.followUp | date:'MMM d'}}</span>
+                </div>
+              </div>
+              <p class="text-muted" ng-if="!(vm.ws.leads | filter:{stage: s}).length">Nothing here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CAMPAIGNS (stub) ============ -->
+    <div ng-if="vm.view === 'campaigns'">
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Campaigns</strong></div>
+        <div class="panel-body">
+          <div uib-alert class="alert alert-info">Campaigns is a stub in this iteration. The next step is wiring it to a backend (campaign CRUD, send windows, reply attribution). The lead stage model used here is already designed to accept campaign attribution fields.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SETTINGS ============ -->
+    <div ng-if="vm.view === 'settings'">
+      <div class="panel panel-default">
+        <div class="panel-heading"><strong>Workspace settings</strong></div>
+        <div class="panel-body">
+          <dl class="dl-horizontal">
+            <dt>Workspace</dt><dd>LeadPulse 21 — Demo</dd>
+            <dt>Storage</dt><dd>Browser localStorage key <code>leadpulse21.demo.v1</code> (client-side only)</dd>
+            <dt>UI stack</dt><dd>AngularJS 1.8.3 + angular-ui/bootstrap 2.5.6 + Bootstrap 3.4.1 (CDN)</dd>
+            <dt>Leads stored</dt><dd>{{vm.ws.leads.length}}</dd>
+          </dl>
+          <hr>
+          <a class="btn btn-default btn-sm" ng-href="{{vm.exportHref()}}" download="leadpulse21-leads.json">
+            <span class="glyphicon glyphicon-download-alt"></span> Export leads (JSON)
+          </a>
+          <button class="btn btn-danger btn-sm" ng-click="vm.resetDemo()">
+            <span class="glyphicon glyphicon-refresh"></span> Reset demo data
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ============ LEAD FORM MODAL ============ -->
+<script type="text/ng-template" id="leadFormModal.html">
+  <div class="modal-header">
+    <button type="button" class="close" ng-click="vm.cancel()">&times;</button>
+    <h4 class="modal-title">{{vm.isNew ? 'Add Lead' : 'Edit Lead'}}</h4>
+  </div>
+  <form name="leadForm" ng-submit="vm.save()" novalidate>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-sm-6 form-group">
+          <label>Full name *</label>
+          <input type="text" class="form-control" name="name" ng-model="vm.form.name" required>
+          <p class="help-block text-danger" ng-if="leadForm.name.$error.required && leadForm.$submitted">Name is required.</p>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Company</label>
+          <input type="text" class="form-control" ng-model="vm.form.company"
+                 uib-typeahead="c for c in vm.companies | filter:$viewValue | limitTo:8"
+                 typeahead-editable="true" placeholder="Pick or type a new one">
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Email *</label>
+          <input type="email" class="form-control" name="email" ng-model="vm.form.email" required>
+          <p class="help-block text-danger" ng-if="leadForm.email.$error.email && leadForm.$submitted">Enter a valid email.</p>
+          <p class="help-block text-danger" ng-if="leadForm.email.$error.required && leadForm.$submitted">Email is required.</p>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Phone</label>
+          <input type="text" class="form-control" ng-model="vm.form.phone">
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Stage</label>
+          <select class="form-control" ng-model="vm.form.stage" ng-options="s for s in vm.stages"></select>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Score (0–100)</label>
+          <input type="number" class="form-control" name="score" min="0" max="100" ng-model="vm.form.score" required>
+          <p class="help-block text-danger" ng-if="(leadForm.score.$error.required || leadForm.score.$error.min || leadForm.score.$error.max) && leadForm.$submitted">0–100 required.</p>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Priority (1–5)</label>
+          <span uib-rating ng-model="vm.form.stars" max="5" enable-reset="false" aria-label="Priority"></span>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Deal value (USD)</label>
+          <div class="input-group">
+            <span class="input-group-addon">$</span>
+            <input type="number" class="form-control" min="0" ng-model="vm.form.value">
+          </div>
+        </div>
+        <div class="col-sm-6 form-group">
+          <label>Next follow-up</label>
+          <div class="input-group">
+            <input type="text" class="form-control" uib-datepicker-popup="yyyy-MM-dd"
+                   ng-model="vm.followUpDate" is-open="vm.popup.opened"
+                   datepicker-options="{ formatYear: 'yyyy', startingDay: 1 }"
+                   close-text="Done" clear-text="Clear" current-text="Today">
+            <span class="input-group-btn">
+              <button type="button" class="btn btn-default" ng-click="vm.openPopup()"><span class="glyphicon glyphicon-calendar"></span></button>
+            </span>
+          </div>
+        </div>
+        <div class="col-sm-12 form-group">
+          <label>Notes</label>
+          <textarea class="form-control" rows="3" ng-model="vm.form.notes" placeholder="Context, talking points, blockers…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-default" ng-click="vm.cancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary">
+        <span class="glyphicon glyphicon-floppy-disk"></span> Save lead
+      </button>
+    </div>
+  </form>
+</script>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<script type="text/ng-template" id="confirmModal.html">
+  <div class="modal-header">
+    <h4 class="modal-title">{{vm.title}}</h4>
+  </div>
+  <div class="modal-body">
+    <p>{{vm.message}}</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-default" ng-click="vm.cancel()">Cancel</button>
+    <button type="button" class="btn" ng-class="vm.danger ? 'btn-danger' : 'btn-primary'" ng-click="vm.ok()">{{vm.okLabel}}</button>
+  </div>
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

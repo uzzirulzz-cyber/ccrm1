@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAYBEAT — Global Ecosystem</title>
+<style>
+:root{
+  --bg:#040714; --bg2:#070c1d; --panel:rgba(14,24,54,.78); --panel2:rgba(10,17,40,.9);
+  --line:rgba(64,150,255,.22); --line2:rgba(168,85,247,.35);
+  --cyan:#22d3ee; --blue:#3b82f6; --neon:#0ea5e9; --purple:#a855f7; --gold:#fbbf24; --green:#22c55e; --red:#ef4444;
+  --txt:#eef4ff; --mut:#8ea3c7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 700px at 85% -10%,rgba(59,130,246,.20),transparent 60%),
+    radial-gradient(900px 650px at -10% 110%,rgba(168,85,247,.16),transparent 60%),
+    radial-gradient(700px 500px at 50% 50%,rgba(14,165,233,.05),transparent 70%),
+    var(--bg);
+  color:var(--txt);font-family:'Inter','Segoe UI',system-ui,sans-serif;overflow-x:hidden;font-size:14px;
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(64,150,255,.3);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+#app{display:flex;min-height:100vh}
+
+/* ---------- SIDEBAR ---------- */
+#sidebar{width:236px;flex-shrink:0;background:linear-gradient(180deg,rgba(9,14,34,.96),rgba(5,8,20,.96));border-right:1px solid var(--line);padding:18px 12px 16px;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:60;transition:transform .3s ease;box-shadow:4px 0 30px rgba(0,0,0,.35)}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.logo .mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#22d3ee,#2563eb 55%,#7c3aed);display:flex;align-items:center;justify-content:center;box-shadow:0 0 26px rgba(34,211,238,.6);flex-shrink:0}
+.logo h1{font-size:18px;letter-spacing:1px;line-height:1;font-weight:800}
+.logo small{display:block;font-size:8.5px;letter-spacing:2.6px;color:var(--mut);margin-top:3px;font-weight:600}
+.tagline{font-size:9px;letter-spacing:1.7px;color:var(--cyan);padding:8px 8px 12px;font-weight:600}
+.nav{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9.5px 12px;border-radius:11px;color:#c4d3ee;font-size:13px;cursor:pointer;transition:all .18s;border:1px solid transparent;white-space:nowrap;font-weight:500}
+.nav-item svg{flex-shrink:0;opacity:.9}
+.nav-item:hover{background:rgba(56,189,248,.10);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(14,165,233,.85),rgba(37,99,235,.55));border-color:rgba(125,211,252,.5);color:#fff;box-shadow:0 0 18px rgba(14,165,233,.45),inset 0 1px 0 rgba(255,255,255,.18);font-weight:600}
+.promo{margin-top:10px;border-radius:14px;padding:14px;background:linear-gradient(150deg,rgba(14,165,233,.28),rgba(99,102,241,.22));border:1px solid rgba(56,189,248,.4);position:relative;overflow:hidden}
+.promo .globe{position:absolute;right:-18px;bottom:-18px;width:90px;height:90px;border-radius:50%;border:1px solid rgba(125,211,252,.5);opacity:.75}
+.promo .globe::before,.promo .globe::after{content:'';position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(125,211,252,.35)}
+.promo .globe::after{inset:28px}
+.promo b{font-size:13px;display:block;line-height:1.35;position:relative}
+.promo button{margin-top:10px;width:100%;padding:8px;border:none;border-radius:9px;background:linear-gradient(90deg,#0ea5e9,#2563eb);color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;letter-spacing:.6px;box-shadow:0 0 16px rgba(14,165,233,.5)}
+.promo button:hover{filter:brightness(1.15)}
+
+/* ---------- MAIN ---------- */
+#main{flex:1;margin-left:236px;min-width:0}
+#topbar{height:62px;display:flex;align-items:center;gap:16px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(6,11,28,.75);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+.search{flex:1;max-width:540px;display:flex;align-items:center;gap:10px;background:rgba(16,28,60,.85);border:1px solid rgba(64,150,255,.3);border-radius:12px;padding:9px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--txt);font-size:13px}
+.search input::placeholder{color:#5d7196}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:20px}
+.sys{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c9d8f5;padding-right:20px;border-right:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.bell{position:relative;cursor:pointer;padding:6px}
+.bell .cnt{position:absolute;top:-2px;right:-2px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(239,68,68,.8)}
+.profile{display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid rgba(125,211,252,.6);box-shadow:0 0 14px rgba(56,189,248,.5);flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.init{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#04101f;background:linear-gradient(135deg,#38bdf8,#818cf8)}
+.profile .nm{font-size:13px;font-weight:700;line-height:1.1}
+.profile .rl{font-size:10.5px;color:var(--mut)}
+.hamburger{display:none;background:none;border:none;color:var(--txt);cursor:pointer;padding:6px}
+
+/* ---------- LAYOUT ---------- */
+#content{padding:16px 22px 0}
+.page{display:none}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
+.kpi{background:linear-gradient(160deg,rgba(18,30,66,.85),rgba(10,17,40,.85));border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden;transition:border-color .2s, box-shadow .2s;cursor:pointer}
+.kpi:hover{border-color:rgba(96,165,250,.5);box-shadow:0 0 24px rgba(14,165,233,.18)}
+.kpi .lbl{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:8px;font-weight:600}
+.kpi .val{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:.3px}
+.kpi .sub{font-size:10.5px;color:var(--mut);margin-top:4px}
+.kpi .chg{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700}
+.up{color:var(--green)} .down{color:var(--red)}
+.kpi .kicon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi.gold{border-color:rgba(251,191,36,.55);background:linear-gradient(150deg,rgba(146,94,10,.55),rgba(80,48,8,.6));box-shadow:0 0 26px rgba(251,191,36,.18)}
+.kpi.purple{border-color:var(--line2)}
+.grid3{display:grid;grid-template-columns:1.45fr 1fr 1.3fr;gap:14px;margin-bottom:14px}
+.grid3b{display:grid;grid-template-columns:1.45fr 1fr 1.3fr;gap:14px}
+.panel{background:linear-gradient(160deg,rgba(16,27,60,.85),rgba(9,15,36,.9));border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(12px);position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04)}
+.p-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.p-head h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.badge{font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:20px;background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.45)}
+.badge.blue{background:rgba(59,130,246,.16);color:#7db4ff;border-color:rgba(59,130,246,.45)}
+.badge.gold{background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.5)}
+.link-btn{margin-left:auto;font-size:11px;color:var(--cyan);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:600}
+.link-btn:hover{text-decoration:underline}
+.demo-tag{font-size:9px;letter-spacing:1px;color:#fbbf24;border:1px dashed rgba(251,191,36,.5);padding:2px 7px;border-radius:6px}
+
+/* ---------- EXCHANGE ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{padding:6px 15px;border-radius:9px;font-size:11.5px;font-weight:700;cursor:pointer;background:rgba(28,45,90,.65);color:#9fb3d9;border:1px solid transparent}
+.tab.active{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;box-shadow:0 0 14px rgba(14,165,233,.5)}
+.pair{display:flex;align-items:center;gap:12px}
+.coin{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;box-shadow:0 0 20px currentColor}
+.price-row{display:flex;align-items:baseline;gap:12px;margin:6px 0 4px}
+.price-row .px{font-size:27px;font-weight:800}
+.ex-stats{display:flex;gap:14px;margin:4px 0 8px;font-size:11px;color:var(--mut)}
+.ex-stats b{color:var(--txt);font-size:12.5px}
+.chart-wrap{height:118px;margin-bottom:12px}
+.trade-btns{display:flex;gap:10px}
+.btn{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;letter-spacing:.5px;transition:filter .15s, transform .1s}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:scale(.97)}
+.btn.buy{background:linear-gradient(90deg,#059669,#22c55e);box-shadow:0 0 16px rgba(34,197,94,.45);color:#fff}
+.btn.sell{background:linear-gradient(180deg,rgba(51,65,85,.9),rgba(30,41,59,.9));border:1px solid rgba(148,163,184,.35);color:#e2e8f0}
+.btn.blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff;box-shadow:0 0 16px rgba(14,165,233,.45)}
+.btn.goldb{background:linear-gradient(90deg,#b45309,#f59e0b);color:#fff;box-shadow:0 0 16px rgba(251,191,36,.4)}
+.btn.purpleb{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 0 16px rgba(168,85,247,.45)}
+.btn.ghost{background:rgba(28,45,90,.6);border:1px solid var(--line);color:#bcd0f2}
+
+/* ---------- OPS ---------- */
+.ops-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.op{background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.op .ic{width:32px;height:32px;margin:0 auto 6px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.op .v{font-size:16px;font-weight:800}
+.op .l{font-size:9.5px;color:var(--mut)}
+#worldMap{width:100%;height:150px;display:block}
+.legend{display:flex;gap:16px;justify-content:center;font-size:10.5px;color:var(--mut);margin-top:6px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+/* ---------- LEADS ---------- */
+.lead-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.lead-stat{background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lead-stat .lt{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700}
+.lead-stat .v{font-size:20px;font-weight:800;margin-top:2px}
+.spark{height:66px;margin:2px 0 8px;position:relative}
+.waterfall{display:flex;align-items:center;gap:10px;font-size:11.5px;background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.pbar{flex:1;height:7px;border-radius:6px;background:rgba(148,163,184,.15);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0ea5e9,#22d3ee);box-shadow:0 0 8px rgba(34,211,238,.6);transition:width .8s ease}
+
+/* ---------- WHATSAPP ---------- */
+.wa-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.wa-stat{background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.wa-stat .v{font-size:18px;font-weight:800}
+.wa-stat .l{font-size:9.5px;color:var(--mut)}
+.wa-body{display:flex;gap:10px;height:222px}
+.wa-list{width:38%;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.wa-contact{display:flex;gap:8px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent;align-items:center}
+.wa-contact:hover,.wa-contact.active{background:rgba(34,211,238,.09);border-color:rgba(34,211,238,.35)}
+.wa-av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(37,211,102,.6)}
+.wa-av img{width:100%;height:100%;object-fit:cover;display:block}
+.wa-chat{flex:1;background:rgba(8,14,34,.85);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}
+.chat-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.4}
+.msg.in{background:rgba(37,99,235,.28);border:1px solid rgba(59,130,246,.35);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.out{background:rgba(5,150,105,.32);border:1px solid rgba(16,185,129,.4);align-self:flex-end;border-bottom-right-radius:3px}
+.chat-input{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;background:rgba(16,28,60,.85);border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--txt);outline:none;font-size:12px}
+.wa-hero{display:flex;align-items:center;gap:12px;background:rgba(22,36,74,.55);border:1px solid rgba(37,211,102,.3);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.wa-faces{display:flex;align-items:center;margin-top:10px}
+.wa-faces .avatar{width:34px;height:34px;margin-left:-9px;border:2px solid #0b1330}
+.wa-faces .avatar:first-child{margin-left:0}
+.more-pill{margin-left:10px;font-size:10.5px;font-weight:700;color:#7dd3fc;background:rgba(14,165,233,.15);border:1px solid rgba(56,189,248,.4);padding:4px 10px;border-radius:14px}
+
+/* ---------- WALLET ---------- */
+.w-bal{font-size:26px;font-weight:800}
+.w-lbl{font-size:11px;color:var(--mut)}
+.w-actions{display:flex;gap:8px;margin:12px 0}
+.w-actions .btn{flex:1;padding:9px;font-size:12px}
+.asset-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(64,150,255,.1);font-size:12.5px}
+.asset-row:last-child{border:none}
+.asset-row .sym{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.asset-row .chg{margin-left:auto;font-weight:700;font-size:11.5px;text-align:right}
+.tx-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.tx-table th{text-align:left;color:var(--mut);font-weight:600;font-size:10px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tx-table td{padding:7px 8px;border-bottom:1px solid rgba(64,150,255,.08)}
+.pill{font-size:9.5px;padding:2px 8px;border-radius:12px;font-weight:700}
+.pill.ok{background:rgba(34,197,94,.16);color:#4ade80}
+.pill.pend{background:rgba(251,191,36,.16);color:#fcd34d}
+.pill.cred{color:#4ade80} .pill.deb{color:#f87171}
+
+/* ---------- POINTS ---------- */
+.gold-card{background:linear-gradient(150deg,rgba(180,120,14,.6),rgba(90,55,8,.7));border:1px solid rgba(251,191,36,.6);border-radius:18px;padding:18px;box-shadow:0 0 30px rgba(251,191,36,.2);position:relative;overflow:hidden}
+.gold-card::after{content:'';position:absolute;top:-60px;right:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.28),transparent 70%)}
+.big-star{filter:drop-shadow(0 0 12px rgba(251,191,36,.85))}
+.pts-big{font-size:30px;font-weight:800;background:linear-gradient(90deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lvl-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:14px;background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.55);color:#fde68a}
+.reward-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.reward-item{background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:all .15s}
+.reward-item:hover{border-color:rgba(251,191,36,.55);transform:translateY(-2px)}
+.reward-item .ri-ic{width:36px;height:36px;margin:0 auto 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(251,191,36,.16)}
+.reward-item b{font-size:11.5px;display:block}
+.reward-item small{font-size:10px;color:var(--mut)}
+
+/* ---------- AI ---------- */
+.ai-orb{width:82px;height:82px;margin:4px auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#a5f3fc,#22d3ee 35%,#2563eb 65%,#312e81);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;box-shadow:0 0 34px rgba(34,211,238,.7),inset 0 0 22px rgba(255,255,255,.25);animation:orb 3s ease-in-out infinite;flex-shrink:0}
+@keyframes orb{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.ai-list{display:flex;flex-direction:column;gap:8px}
+.ai-row{display:flex;align-items:center;gap:9px;font-size:11.5px;background:rgba(22,36,74,.75);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ai-banner{margin-top:10px;border-radius:12px;padding:12px;background:linear-gradient(90deg,rgba(124,58,237,.45),rgba(59,130,246,.38));border:1px solid var(--line2);font-size:11.5px;display:flex;align-items:center;gap:10px}
+
+/* ---------- BOTTOM BANNER ---------- */
+#banner{margin:16px 22px 20px;background:linear-gradient(90deg,rgba(14,24,54,.92),rgba(24,20,58,.92));border:1px solid var(--line);border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.b-item{display:flex;align-items:center;gap:11px;flex:1;min-width:170px;padding:0 14px;border-right:1px solid var(--line)}
+.b-item:last-of-type{border:none}
+.b-item .bic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(56,189,248,.12);flex-shrink:0}
+.b-item b{font-size:12.5px;display:block}
+.b-item small{font-size:10.5px;color:var(--mut)}
+.b-cta{padding:11px 22px;border:none;border-radius:12px;background:linear-gradient(90deg,#22d3ee,#6366f1);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;letter-spacing:.5px;box-shadow:0 0 20px rgba(34,211,238,.45);white-space:nowrap}
+.b-cta:hover{filter:brightness(1.12)}
+
+/* ---------- PAGES / TABLES / MODALS ---------- */
+.page-head{margin-bottom:14px}
+.page-head h2{font-size:18px} .page-head p{font-size:12px;color:var(--mut);margin-top:2px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{background:rgba(16,28,60,.85);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--txt);outline:none;font-size:12.5px}
+.lead-table{width:100%;border-collapse:collapse;font-size:12px}
+.lead-table th{text-align:left;padding:9px 10px;color:var(--mut);font-size:10.5px;border-bottom:1px solid var(--line);user-select:none}
+.lead-table td{padding:9px 10px;border-bottom:1px solid rgba(64,150,255,.08)}
+.lead-table tr:hover td{background:rgba(56,189,248,.06)}
+.score-pill{font-weight:700;padding:2px 9px;border-radius:12px;font-size:10.5px}
+.modal-bg{position:fixed;inset:0;background:rgba(2,4,14,.78);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:linear-gradient(160deg,#0d1636,#080d20);border:1px solid rgba(64,150,255,.35);border-radius:18px;padding:22px;width:min(480px,92vw);max-height:86vh;overflow-y:auto;box-shadow:0 0 44px rgba(14,165,233,.25);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{font-size:15.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.modal label{font-size:11px;color:var(--mut);display:block;margin:10px 0 4px}
+.modal input,.modal select{width:100%;background:rgba(16,28,60,.9);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);outline:none;font-size:12.5px}
+.modal .m-actions{display:flex;gap:10px;margin-top:16px}
+.form-note{font-size:10.5px;color:#64748b;margin-top:10px;line-height:1.5}
+.toast{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#065f46,#064e3b);border:1px solid rgba(34,197,94,.55);color:#d1fae5;padding:12px 18px;border-radius:12px;font-size:12.5px;z-index:200;box-shadow:0 0 22px rgba(34,197,94,.3);transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:none;opacity:1}
+.search-drop{position:absolute;top:58px;left:270px;width:min(480px,90vw);background:#0b1434;border:1px solid rgba(64,150,255,.4);border-radius:14px;padding:8px;z-index:90;display:none;box-shadow:0 12px 44px rgba(0,0,0,.65);max-height:340px;overflow-y:auto}
+.search-drop.open{display:block}
+.sd-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:12.5px}
+.sd-item:hover{background:rgba(56,189,248,.12)}
+.sd-item small{color:var(--mut);margin-left:auto;font-size:10px}
+.empty{padding:30px;text-align:center;color:var(--mut);font-size:12px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3,.grid3b{grid-template-columns:1fr 1fr}#panel-ai{grid-column:span 2}.search-drop{left:22px}}
+@media(max-width:960px){
+ #sidebar{transform:translateX(-100%)} #sidebar.open{transform:none}
+ #main{margin-left:0}
+ .hamburger{display:block}
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .grid3,.grid3b,.two-col{grid-template-columns:1fr}#panel-ai{grid-column:auto}
+ .wa-body{flex-direction:column;height:auto}.wa-list{width:100%;max-height:160px}
+ .b-item{border:none}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar">
+    <div class="logo">
+      <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7z" fill="#fff"/></svg></div>
+      <div><h1>PLAYBEAT</h1><small>GLOBAL ECOSYSTEM</small></div>
+    </div>
+    <div class="tagline">EVERYTHING DIGITAL. ONE PLATFORM.</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="promo">
+      <div class="globe"></div>
+      <b>GROW GLOBALLY<br>WITH PLAYBEAT</b>
+      <button onclick="toast('Upgrade request sent to billing. Demo mode — no charge processed.')">UPGRADE PLAN &#8594;</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div id="main">
+    <header id="topbar">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="search" style="position:relative">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5d7196" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" placeholder="Search markets, leads, or features..." autocomplete="off">
+      </div>
+      <div class="top-right">
+        <div class="sys"><span class="dot"></span> System Online</div>
+        <div class="bell" onclick="toggleNotifs(event)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4d3ee" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="cnt" id="notifCnt">3</span>
+        </div>
+        <div class="profile" onclick="toggleUserMenu(event)">
+          <div class="avatar"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAFeElEQVR4nO2cy29bRRTGz428Y9PQsmIH3YG6QJSWBQFBFVoeEhJsWOQPsEn9QK6qKokqVLpBEYRKVcU6WwRF5RmapglJHTdVFhXdJW0UpVXVxHUlxGNnFtNaduzcx3jmfMfx+WlWcTx37vfNfPfcl4PD0/+RgiNFtRp6DD1NilR/KKlADYDShx5Ar6MRBEYjCIxGEBiNIDAaQWA0gsBoBIHRCAKjEQRGIwiMRhCYFHoAyXiUfT7yf/acW2UYiSuC1374Fz2GMB7lohUPZ8/Xov0IBi5KNKCa71T3VvonJDoRDFz8Bz2GJqr5/V77759Y8dp/UoKB76UYUC34lb6R/q+k2BC8/p0IAx5+yqe+4ekvRXiAN4Bf+kbgNvRRjYANqz4Z+6EKBG98C1sBlSJY/Tp7x2HrAHYtSI76BB0MJoJEqW+oFDFZ1BfUiLlVTohT31A5sZ9fDb0a2gy7GtzHgK2TQqe/gX94rBEkXH3D1knWINIIagejJnpLEgxfBG2e6oL8MWye4kshjaAd4JJFIwiM3pRvD5ssUt4RuzSeZ97i+8WJsI+5ZNEIAqMR1B7OCGLaUpehVVCPoBHUHo0gNBpBPYJGUHs0gtBoBPUIGkHt0QhCoxHUI2gEtYdNluDYN38zbYqIiC7sPc+5OQvSlU84N6fHgBZ4BUkFrJvrApgFkXJHTBC8gnA/HZ15kOHcvaRkHmSYBdEIaoJfDT0IN8OuhhrQDP/j6QERcxu+L/QwMHw/w6+GroAGEFJg3hEbviduEQzf465/tApqAqWDRtATQDrA3pQ/viEohY5vYPKHaogqqN6yMjzIbgCKH62CGoAqAP6xjuw6eBFk12Hhg48g03I4D3LryPDRCAKHjwEcQabl1gCLILcGDh8pEWRanteD/Bo+fEwTsQJMy99h8iB/R8TcNy344Iu/eHY7PhPPXfDUc/522lPP1kiJoMZW8CNT4XYavmuiI6ixFVYde1BYTcN3qm0TagDVqLCSvrtZ7Vz6u5vVwopQ9akm/tHEugfPPtNv90UivucMLeian6+P6YSTRcOJ3DPhGz+O0NBTrX+3kPjGpZGX3zvrYlDuCT48K6gMXfpphIhuTo176v/AYJGIDr4ryAwRBhjdG/HkgTGgjgQnkBG09PN23b2yTX1qMP7gOzAngo/OAFbA9V+ipd9pEWy99GLIt/Yt/7nTR60GbOOVYwAbuKugONL7IFJ9ejI2Zhv4Iuj6r8mkPzBY9Hc0DuGxDUeZbOA4ESv/hpn1deJM/22Y6XLobe82eH9LshP1b02edjgSCximjscIKk+BJ76hQxeNB4cGfS0FXz/c6kp9+CIwlKdGPAnlJYIWf/c490MKzdaPHPrnaaccv6S3eHnUYW+GW5OnXxj6zHm3FhgPDh/53GGfLqug0rRj9T+efPwS+c0hm69bFD9xWLw8+upbzjxwFkHO1W/Ek5TWONxZN3fEvKpvh2/PStOjTqRzUAWVrnCoL20REFHpyii+Cro2I27uE6Nbne9+RxHErL7ARUDGg118U94Cfp860dA+ghZmAeEjcxF0IoVlBEHUjwPKoYVZyyCyqYIW5pDqy1wERLQwZ1MUyX0sxQK8N8nFTHwMmJ/Hh8+b+462/jHkIh0bFuIkiyAJ6u8EfvoTEdH8fLIg2lURJIUkkiaIoD+uyZ3+okgk1C48EZNAfFXjngfMlXT6J2CuFPe0IGVTOimxiCVst0ZQ20pUFDGFjRVBs+Uxz6PdhcyWx2JdikCPs9fp1gjqCuJoGx1BV5c0fyy5uhSdQhpBYDSC/BIpr14L8kyUvBpBYCIuR88s6xG4I2aWx/RyNJpQhTWCwGgV5J1whTWC/KMRJBmNIO9oBKEJVfh/DUJM7if7AsMAAAAASUVORK5CYII=" alt="Creed Bixby"></div>
+          <div><div class="nm">Creed Bixby</div><div class="rl">Super Admin</div></div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8ea3c7" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-drop" id="searchDrop"></div>
+
+    <div id="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <div class="page active" id="page-dashboard">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid3">
+          <!-- EXCHANGE -->
+          <div class="panel" id="panel-exchange">
+            <div class="p-head"><h3>Digital Asset Exchange <span class="badge">LIVE MARKET</span></h3><button class="link-btn" onclick="go('trade')">View Markets &#8594;</button></div>
+            <div class="tabs" id="marketTabs"></div>
+            <div class="pair">
+              <div class="coin" id="mCoin" style="background:#f7931a">&#8383;</div>
+              <div><b id="mPair" style="font-size:14px">BTC / USDT</b><br><small style="color:var(--mut)" id="mName">Bitcoin</small></div>
+              <span class="demo-tag" style="margin-left:auto">DEMO DATA</span>
+            </div>
+            <div class="price-row"><span class="px" id="mPrice">$87,450.00</span><span class="chg up" id="mChg">&#8593; +3.42%</span></div>
+            <div class="ex-stats">
+              <div>24h High<br><b id="mHigh">$88,120.00</b></div>
+              <div>24h Low<br><b id="mLow">$84,550.00</b></div>
+              <div>Volume<br><b id="mVol">$2.4B</b></div>
+              <div style="margin-left:auto;text-align:right">Your Holdings<br><b id="mHold">0.0842 BTC</b></div>
+            </div>
+            <div class="chart-wrap"><canvas id="mChart"></canvas></div>
+            <div class="trade-btns">
+              <button class="btn buy" onclick="openTrade('buy')">Buy</button>
+              <button class="btn sell" onclick="openTrade('sell')">Sell</button>
+              <button class="btn blue" onclick="go('trade')">Trade Now &#8594;</button>
+            </div>
+          </div>
+
+          <!-- BUSINESS OPS -->
+          <div class="panel" id="panel-ops">
+            <div class="p-head"><h3>Business Operations <span class="dot"></span> <span style="font-size:10px;color:var(--mut)">Live</span></h3></div>
+            <div class="ops-grid" id="opsGrid"></div>
+            <div style="font-size:12px;font-weight:700;margin:4px 0 4px">Global Activity</div>
+            <canvas id="worldMap"></canvas>
+            <div class="legend">
+              <span><i style="background:#22c55e;box-shadow:0 0 6px #22c55e"></i> Online</span>
+              <span><i style="background:#fbbf24;box-shadow:0 0 6px #fbbf24"></i> Warning</span>
+              <span><i style="background:#ef4444;box-shadow:0 0 6px #ef4444"></i> Offline</span>
+            </div>
+          </div>
+
+          <!-- LEADPULSE -->
+          <div class="panel" id="panel-leads">
+            <div class="p-head"><h3>LeadPulse21 &#8212; Global Lead Intelligence</h3><button class="link-btn" onclick="go('leadpulse')">View All &#8594;</button></div>
+            <div class="lead-grid" id="leadStats"></div>
+            <div class="spark"><canvas id="leadSpark"></canvas><span class="badge" id="sparkBadge" style="position:absolute;right:4px;top:22px">+36%</span></div>
+            <div class="waterfall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Waterfall Enrichment <div class="pbar"><i id="wfBar" style="width:98.7%"></i></div> <b id="wfPct">98.7%</b></div>
+            <button class="btn buy" style="width:100%" onclick="openCampaign()">Launch Campaign &#8594;</button>
+          </div>
+        </div>
+
+        <div class="grid3b">
+          <!-- WHATSAPP -->
+          <div class="panel" id="panel-wa">
+            <div class="p-head"><h3>WhatsApp Communication Hub <span class="badge">ACTIVE</span></h3><button class="link-btn" onclick="go('whatsapp')">View Chats &#8594;</button></div>
+            <div class="wa-stats" id="waStats"></div>
+            <div class="wa-hero">
+              <svg width="62" height="62" viewBox="0 0 24 24" style="filter:drop-shadow(0 0 12px rgba(37,211,102,.7))"><defs><linearGradient id="wag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs><path fill="url(#wag)" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M16.6 13.4c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.2 2.2-.2 3.8 1.2 2 3 3.7 5.2 4.7 1.9.8 2.9.7 3.7.4.6-.2 1.5-.8 1.6-1.5.1-.7.1-1.2 0-1.3-.1-.2-.3-.2-.6-.1z"/></svg>
+              <div><b style="font-size:13.5px">Connect. Engage. Convert.</b><br><small style="color:var(--mut);font-size:11px">Official Business Platform &#183; sandbox mode</small></div>
+            </div>
+            <div class="wa-faces" id="waFaces"></div>
+          </div>
+
+          <!-- WALLET -->
+          <div class="panel" id="panel-wallet">
+            <div class="p-head"><h3>Wallet &amp; Payments</h3><button class="link-btn" onclick="go('wallet')">View Wallet &#8594;</button></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#38bdf8,#2563eb);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(56,189,248,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg></div>
+              <div><div class="w-bal" id="wBalMini">$0.00</div><div class="w-lbl">Available Balance</div></div>
+            </div>
+            <div class="w-actions">
+              <button class="btn blue" onclick="openWalletTx('deposit')">&#8595; Deposit</button>
+              <button class="btn ghost" onclick="openWalletTx('withdraw')">&#8593; Withdraw</button>
+              <button class="btn purpleb" onclick="openWalletTx('transfer')">&#8646; Transfer</button>
+            </div>
+            <div id="wAssetsMini"></div>
+          </div>
+
+          <!-- AI -->
+          <div class="panel" id="panel-ai">
+            <div class="p-head"><h3>AI Analytics &amp; Insights</h3><span class="badge blue">BETA</span><button class="link-btn" onclick="go('analytics')">View Report &#8594;</button></div>
+            <div style="display:flex;gap:16px;align-items:center">
+              <div class="ai-orb">AI</div>
+              <div class="ai-list" style="flex:1" id="aiList"></div>
+            </div>
+            <div class="ai-banner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Your business is growing faster with PlayBeat AI. <b class="up" id="aiGrowth">+45%</b> projected.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= OTHER PAGES (rendered by JS) ================= -->
+      <div class="page" id="page-trade"></div>
+      <div class="page" id="page-bi"></div>
+      <div class="page" id="page-leadpulse"></div>
+      <div class="page" id="page-whatsapp"></div>
+      <div class="page" id="page-wallet"></div>
+      <div class="page" id="page-points"></div>
+      <div class="page" id="page-crm"></div>
+      <div class="page" id="page-automation"></div>
+      <div class="page" id="page-analytics"></div>
+      <div class="page" id="page-security"></div>
+      <div class="page" id="page-settings"></div>
+      <div class="page" id="page-help"></div>
+    </div>
+
+    <!-- BOTTOM BANNER -->
+    <div id="banner">
+      <div class="b-item"><div class="bic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div><b>Enterprise Security</b><small>Bank-Grade Protection</small></div></div>
+      <div class="b-item"><div class="bic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><path d="M17.5 19a4.5 4.5 0 0 0 .4-9A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 19z"/></svg></div><div><b>Global Infrastructure</b><small>AWS &#183; Google Cloud</small></div></div>
+      <div class="b-item"><div class="bic" style="background:rgba(168,85,247,.14)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div><div><b>AI-Powered Automation</b><small>Smarter. Faster. Better.</small></div></div>
+      <div class="b-item"><div class="bic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><path d="M11 17a5 5 0 0 1-5-5 5 5 0 0 1 5-5c.5-2.5 2.5-4 5-4 2.8 0 5 2.2 5 5a4 4 0 0 1 0 8z"/><path d="M8 12h6M11 9l3 3-3 3"/></svg></div><div><b>Trusted Worldwide</b><small>Millions of Opportunities</small></div></div>
+      <button class="b-cta" onclick="toast('Ecosystem explorer coming soon. Demo mode.')">&#128640; EXPLORE THE FULL ECOSYSTEM &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= PLAYBEAT GLOBAL ECOSYSTEM — enterprise core ================= */
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const fmt=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtUsd=n=>'$'+fmt(n);
+
+/* ---------- avatars (generated) ---------- */
+const AV_ADMIN="iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAFeElEQVR4nO2cy29bRRTGz428Y9PQsmIH3YG6QJSWBQFBFVoeEhJsWOQPsEn9QK6qKokqVLpBEYRKVcU6WwRF5RmapglJHTdVFhXdJW0UpVXVxHUlxGNnFtNaduzcx3jmfMfx+WlWcTx37vfNfPfcl4PD0/+RgiNFtRp6DD1NilR/KKlADYDShx5Ar6MRBEYjCIxGEBiNIDAaQWA0gsBoBIHRCAKjEQRGIwiMRhCYFHoAyXiUfT7yf/acW2UYiSuC1374Fz2GMB7lohUPZ8/Xov0IBi5KNKCa71T3VvonJDoRDFz8Bz2GJqr5/V77759Y8dp/UoKB76UYUC34lb6R/q+k2BC8/p0IAx5+yqe+4ekvRXiAN4Bf+kbgNvRRjYANqz4Z+6EKBG98C1sBlSJY/Tp7x2HrAHYtSI76BB0MJoJEqW+oFDFZ1BfUiLlVTohT31A5sZ9fDb0a2gy7GtzHgK2TQqe/gX94rBEkXH3D1knWINIIagejJnpLEgxfBG2e6oL8MWye4kshjaAd4JJFIwiM3pRvD5ssUt4RuzSeZ97i+8WJsI+5ZNEIAqMR1B7OCGLaUpehVVCPoBHUHo0gNBpBPYJGUHs0gtBoBPUIGkHt0QhCoxHUI2gEtYdNluDYN38zbYqIiC7sPc+5OQvSlU84N6fHgBZ4BUkFrJvrApgFkXJHTBC8gnA/HZ15kOHcvaRkHmSYBdEIaoJfDT0IN8OuhhrQDP/j6QERcxu+L/QwMHw/w6+GroAGEFJg3hEbviduEQzf465/tApqAqWDRtATQDrA3pQ/viEohY5vYPKHaogqqN6yMjzIbgCKH62CGoAqAP6xjuw6eBFk12Hhg48g03I4D3LryPDRCAKHjwEcQabl1gCLILcGDh8pEWRanteD/Bo+fEwTsQJMy99h8iB/R8TcNy344Iu/eHY7PhPPXfDUc/522lPP1kiJoMZW8CNT4XYavmuiI6ixFVYde1BYTcN3qm0TagDVqLCSvrtZ7Vz6u5vVwopQ9akm/tHEugfPPtNv90UivucMLeian6+P6YSTRcOJ3DPhGz+O0NBTrX+3kPjGpZGX3zvrYlDuCT48K6gMXfpphIhuTo176v/AYJGIDr4ryAwRBhjdG/HkgTGgjgQnkBG09PN23b2yTX1qMP7gOzAngo/OAFbA9V+ipd9pEWy99GLIt/Yt/7nTR60GbOOVYwAbuKugONL7IFJ9ejI2Zhv4Iuj6r8mkPzBY9Hc0DuGxDUeZbOA4ESv/hpn1deJM/22Y6XLobe82eH9LshP1b02edjgSCximjscIKk+BJ76hQxeNB4cGfS0FXz/c6kp9+CIwlKdGPAnlJYIWf/c490MKzdaPHPrnaaccv6S3eHnUYW+GW5OnXxj6zHm3FhgPDh/53GGfLqug0rRj9T+efPwS+c0hm69bFD9xWLw8+upbzjxwFkHO1W/Ek5TWONxZN3fEvKpvh2/PStOjTqRzUAWVrnCoL20REFHpyii+Cro2I27uE6Nbne9+RxHErL7ARUDGg118U94Cfp860dA+ghZmAeEjcxF0IoVlBEHUjwPKoYVZyyCyqYIW5pDqy1wERLQwZ1MUyX0sxQK8N8nFTHwMmJ/Hh8+b+462/jHkIh0bFuIkiyAJ6u8EfvoTEdH8fLIg2lURJIUkkiaIoD+uyZ3+okgk1C48EZNAfFXjngfMlXT6J2CuFPe0IGVTOimxiCVst0ZQ20pUFDGFjRVBs+Uxz6PdhcyWx2JdikCPs9fp1gjqCuJoGx1BV5c0fyy5uhSdQhpBYDSC/BIpr14L8kyUvBpBYCIuR88s6xG4I2aWx/RyNJpQhTWCwGgV5J1whTWC/KMRJBmNIO9oBKEJVfh/DUJM7if7AsMAAAAASUVORK5CYII=";
+const AV_CONTACTS=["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"];
+
+/* ---------- persistent demo store (localStorage ledger) ---------- */
+const DEF={wallet:{usd:12458.75,assets:{BTC:0.0842,ETH:1.25,USDT:3500,SOL:22,BNB:4.2}},
+ points:{balance:12750,pending:350,redeemed:4200,level:'gold',ledger:[]},
+ leads:[
+  {id:1,name:'Amara Osei',company:'Accra FinServ Ltd',email:'amara.osei@example.com',phone:'+233 55 0000 111',country:'Ghana',industry:'Fintech',stage:'Qualified',score:92},
+  {id:2,name:'Liam Walsh',company:'Dublin CloudWorks',email:'liam.walsh@example.com',phone:'+353 85 000 2222',country:'Ireland',industry:'SaaS',stage:'Won',score:88},
+  {id:3,name:'Sofia Marin',company:'Bogota Trade Co',email:'sofia.marin@example.com',phone:'+57 300 000 3333',country:'Colombia',industry:'E-commerce',stage:'Contacted',score:74},
+  {id:4,name:'Kenji Sato',company:'Osaka Robotics KK',email:'kenji.sato@example.com',phone:'+81 90 0000 4444',country:'Japan',industry:'Manufacturing',stage:'New',score:61},
+  {id:5,name:'Priya Nair',company:'Kochi Digital Hub',email:'priya.nair@example.com',phone:'+91 94000 55555',country:'India',industry:'IT Services',stage:'Qualified',score:85},
+  {id:6,name:'Marco Rossi',company:'Milan Retail Group',email:'marco.rossi@example.com',phone:'+39 340 000 6666',country:'Italy',industry:'Retail',stage:'Proposal',score:79},
+  {id:7,name:'Fatima Al-Sayed',company:'Dubai Ventures FZ',email:'fatima.s@example.com',phone:'+971 50 000 7777',country:'UAE',industry:'Real Estate',stage:'New',score:55},
+  {id:8,name:'Noah Petersen',company:'Copenhagen GreenTech',email:'noah.p@example.com',phone:'+45 31 00 88 88',country:'Denmark',industry:'Energy',stage:'Contacted',score:70},
+  {id:9,name:'Grace Kim',company:'Seoul Media Lab',email:'grace.kim@example.com',phone:'+82 10 0000 9999',country:'South Korea',industry:'Media',stage:'Won',score:90},
+  {id:10,name:'Omar Haddad',company:'Cairo Logistics SAE',email:'omar.h@example.com',phone:'+20 100 000 0000',country:'Egypt',industry:'Logistics',stage:'Lost',score:40}],
+ txs:[], campaigns:[{id:1,name:'Q4 APAC Fintech Outreach',status:'Running',leads:4820,sent:13500,reply:18.7}],
+ chats:[
+  {id:1,from:'Amara Osei',av:0,msgs:[{d:'in',t:'Hi! We reviewed the LeadPulse proposal.'},{d:'out',t:'Great — happy to walk your team through enrichment.'},{d:'in',t:'Can we schedule for Thursday?'}]},
+  {id:2,from:'Liam Walsh',av:1,msgs:[{d:'in',t:'Wallet withdrawal arrived, thanks!'}]},
+  {id:3,from:'Priya Nair',av:2,msgs:[{d:'out',t:'Your Gold membership unlocked 1.5x points.'},{d:'in',t:'Awesome, checking rewards now.'}]},
+  {id:4,from:'Kenji Sato',av:3,msgs:[{d:'in',t:'Quote request for 50 seats, please.'}]},
+  {id:5,from:'Sofia Marin',av:4,msgs:[{d:'in',t:'Bogota office loved the demo!'}]}],
+ activeChat:1, waCounters:{sent:48720,delivered:42380,replies:8250},
+ autotoggles:{leadscore:true,whatsapp:true,report:true,points:false,followup:true},
+ audits:[{t:'2026-12-14 22:10',a:'Creed Bixby',act:'Role granted: Finance Manager',ip:'10.0.4.12'},
+        {t:'2026-12-14 18:44',a:'Creed Bixby',act:'Wallet withdrawal approved #TX-1009',ip:'10.0.4.12'},
+        {t:'2026-12-13 09:31',a:'system',act:'Nightly reconciliation completed (0 mismatches)',ip:'—'}]};
+let S;
+try{S=JSON.parse(localStorage.getItem('playbeat.v2'))||JSON.parse(JSON.stringify(DEF));}catch(e){S=JSON.parse(JSON.stringify(DEF));}
+if(!S.leads)S=JSON.parse(JSON.stringify(DEF));
+const save=()=>localStorage.setItem('playbeat.v2',JSON.stringify(S));
+
+/* ---------- icons ---------- */
+const IC={
+ dash:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+ trade:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 16V4M7 4 3 8M7 4l4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',
+ bi:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>',
+ leads:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+ wa:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+ wallet:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>',
+ star:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7-6.2-3.6L5.8 21l1.4-7L2 9.4l7-.8z"/></svg>',
+ crm:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M17.5 14.7c2 .6 3.4 2.2 4 5.3"/></svg>',
+ auto:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.2-1.6l2-1.5-2-3.4-2.3.9A7 7 0 0 0 14.4 4l-.4-2.5h-4L9.6 4a7 7 0 0 0-2.1 2.4l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 3.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 2.4l.4 2.5h4l.4-2.5a7 7 0 0 0 2.1-2.4l2.3.9 2-3.4-2-1.5c.13-.53.2-1.07.2-1.6z"/></svg>',
+ chart:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 14l4-5 4 3 5-7"/></svg>',
+ shield:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/></svg>',
+ gear:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.2-1.6l2-1.5-2-3.4-2.3.9A7 7 0 0 0 14.4 4l-.4-2.5h-4L9.6 4a7 7 0 0 0-2.1 2.4l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 3.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 2.4l.4 2.5h4l.4-2.5a7 7 0 0 0 2.1-2.4l2.3.9 2-3.4-2-1.5c.13-.53.2-1.07.2-1.6z"/></svg>',
+ help:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .3c0 1.7-2.5 2.2-2.5 3.7M12 17h.01"/></svg>',
+ monitor:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+ bolt:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
+ checkc:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+ search:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ users:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M17.5 14.7c2 .6 3.4 2.2 4 5.3"/></svg>',
+ trend:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+ rocket:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M9 15l-3-3c1-3 4-8 9-8 2.5 0 4 .5 4 .5s.5 1.5.5 4c0 5-5 8-8 9l-2.5-2.5"/><circle cx="14.5" cy="9.5" r="1.8"/></svg>',
+ target:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+ zap:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 13 4 4L19 7"/></svg>',
+ up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+ crown:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m3 8 4 4 5-7 5 7 4-4-1.5 11h-15z"/></svg>'};
+
+/* ---------- nav ---------- */
+const NAV=[['dashboard','Dashboard','dash'],['trade','Trade & Exchange','trade'],['bi','Business Intelligence','bi'],['leadpulse','LeadPulse21 AI','leads'],['whatsapp','WhatsApp Hub','wa'],['wallet','Wallet & Payments','wallet'],['points','Points & Rewards','star'],['crm','CRM & Customers','crm'],['automation','Automation','auto'],['analytics','Analytics & Reports','chart'],['security','Security & Access','shield'],['settings','Settings','gear'],['help','Help & Support','help']];
+function buildNav(){ $('#nav').innerHTML=NAV.map(n=>'<div class="nav-item'+(n[0]==='dashboard'?' active':'')+'" data-p="'+n[0]+'" onclick="go(\''+n[0]+'\')">'+IC[n[2]]+'<span>'+n[1]+'</span></div>').join(''); }
+function go(p){ $$('.page').forEach(e=>e.classList.remove('active')); $('#page-'+p).classList.add('active');
+ $$('#nav .nav-item').forEach(e=>e.classList.toggle('active',e.dataset.p===p));
+ $('#sidebar').classList.remove('open'); RENDER[p]&&RENDER[p](); window.scrollTo(0,0); }
+
+/* ---------- toast / modal ---------- */
+let toastT;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+function openModal(html){ $('#modalBox').innerHTML=html; $('#modalBg').classList.add('open'); }
+function closeModal(){ $('#modalBg').classList.remove('open'); }
+function modalHead(t,ic){ return '<h3>'+(IC[ic]||'')+' '+t+'</h3>'; }
+
+/* ---------- canvas helpers ---------- */
+function fitCanvas(c){ if(!c)return null; const d=window.devicePixelRatio||1; const r=c.getBoundingClientRect(); if(r.width===0)return null;
+ c.width=r.width*d; c.height=r.height*d; const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return [x,r.width,r.height]; }
+function drawLine(c,data,color,glow){ const f=fitCanvas(c); if(!f)return; const [x,w,h]=f;
+ const mn=Math.min(...data),mx=Math.max(...data),rg=(mx-mn)||1,pad=8;
+ const X=i=>pad+i*(w-2*pad)/(data.length-1), Y=v=>h-pad-(v-mn)/rg*(h-2*pad);
+ x.clearRect(0,0,w,h);
+ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,color+'66'); g.addColorStop(1,color+'00');
+ x.beginPath(); x.moveTo(X(0),Y(data[0])); data.forEach((v,i)=>x.lineTo(X(i),Y(v)));
+ x.lineTo(X(data.length-1),h); x.lineTo(X(0),h); x.closePath(); x.fillStyle=g; x.fill();
+ x.beginPath(); x.moveTo(X(0),Y(data[0])); data.forEach((v,i)=>x.lineTo(X(i),Y(v)));
+ x.strokeStyle=color; x.lineWidth=2.2; x.shadowColor=color; x.shadowBlur=glow?12:0; x.stroke(); x.shadowBlur=0;
+ x.beginPath(); x.arc(X(data.length-1),Y(data[data.length-1]),3.4,0,7); x.fillStyle='#fff'; x.fill(); }
+
+/* ---------- dot-matrix world map ---------- */
+const MAP=["                                                                ",
+"          ##  ####      ## ##          ##  #######   ###        ",
+"      ############     ######       #####################  #     ",
+"     ##############   ########     ########################      ",
+"      #############   #########   ###########################    ",
+"       ###########     #########  ############################ ",
+"        #########       ########  ####  ###########  #######   ",
+"         #######         #######   ###    #########    ######    ",
+"          #####           #####     ##     #######      ####   ",
+"          ####             ####            ########       ###    ",
+"           ###             ###           #########        ##   ",
+"           ##               ##           ########          #   ",
+"            #               ##           #######               ",
+"                            ###          ######                ",
+"                            ####         #####                 ",
+"                             #####       ####                  ",
+"                              ######      ###                  ",
+"                               #######     ##                  ",
+"                                ########    #                  ",
+"                                 #########                     ",
+"                                  ########                     ",
+"                                   ######                      ",
+"                                    ####                       ",
+"                                     ##                        ",
+"                                                                "];
+const NODES=[[6,3,'ok'],[11,6,'ok'],[17,12,'warn'],[26,5,'ok'],[33,9,'ok'],[40,6,'ok'],[46,16,'ok'],[52,7,'ok'],[57,12,'ok'],[21,20,'warn'],[36,18,'off']];
+let mapT=0;
+function drawMap(){ const c=$('#worldMap')||$('#biMap'); if(!c)return; const f=fitCanvas(c); if(!f)return; const [x,w,h]=f;
+ x.clearRect(0,0,w,h); const rows=MAP.length, cols=64; const cw=w/cols, ch=h/rows;
+ for(let r=0;r<rows;r++)for(let i=0;i<MAP[r].length;i++) if(MAP[r][i]==='#'){ x.beginPath(); x.arc(i*cw+cw/2,r*ch+ch/2,Math.min(cw,ch)*.32,0,7); x.fillStyle='rgba(80,170,255,.55)'; x.fill(); }
+ mapT+=0.045;
+ NODES.forEach(([cx,cy,st],k)=>{ const px=cx*cw+cw/2, py=cy*ch+ch/2;
+  const col=st==='ok'?'#22c55e':st==='warn'?'#fbbf24':'#ef4444';
+  const pr=(Math.sin(mapT+k*1.7)+1)/2;
+  x.beginPath(); x.arc(px,py,3+pr*7,0,7); x.strokeStyle=col+'77'; x.lineWidth=1.2; x.stroke();
+  x.beginPath(); x.arc(px,py,2.4,0,7); x.fillStyle=col; x.shadowColor=col; x.shadowBlur=9; x.fill(); x.shadowBlur=0; }); }
+
+/* ================= MARKETS (simulated demo feed) ================= */
+const MKT={BTC:{p:87450,c:'#f7931a',s:'\u20BF',name:'Bitcoin',hold:'BTC',vol:'$2.4B'},
+ ETH:{p:4320.5,c:'#627eea',s:'\u039E',name:'Ethereum',hold:'ETH',vol:'$1.1B'},
+ SOL:{p:212.4,c:'#9945ff',s:'S',name:'Solana',hold:'SOL',vol:'$640M'},
+ XRP:{p:2.31,c:'#25a4e8',s:'X',name:'Ripple',hold:'XRP',vol:'$310M'},
+ BNB:{p:695.2,c:'#f0b90b',s:'B',name:'BNB Chain',hold:'BNB',vol:'$290M'}};
+let mktData={}, curTab='BTC', trend={BTC:3.42,ETH:2.1,SOL:-1.2,XRP:.8,BNB:-.4};
+Object.keys(MKT).forEach(k=>{ let v=MKT[k].p; mktData[k]=Array.from({length:60},()=>{v*=1+(Math.random()-.48)*.004; return v;}); mktData[k][59]=MKT[k].p; });
+function simTick(){ Object.keys(MKT).forEach(k=>{ const d=mktData[k]; let v=d[d.length-1]*(1+(Math.random()-.5)*.0035); d.push(v); if(d.length>60)d.shift(); MKT[k].p=v; trend[k]+=(Math.random()-.5)*.15; });
+ renderMarket(); renderKPIs(); }
+function buildTabs(){ $('#marketTabs').innerHTML=Object.keys(MKT).map(k=>'<div class="tab'+(k===curTab?' active':'')+'" onclick="setTab(\''+k+'\')">'+k+'</div>').join(''); }
+function setTab(k){ curTab=k; buildTabs(); renderMarket(); }
+function renderMarket(){ const m=MKT[curTab],d=mktData[curTab],t=trend[curTab];
+ $('#mCoin').style.background=m.c; $('#mCoin').textContent=m.s; $('#mPair').textContent=curTab+' / USDT'; $('#mName').textContent=m.name;
+ $('#mPrice').textContent=fmtUsd(m.p); const chg=$('#mChg'); chg.textContent=(t>=0?'\u2191 +':'\u2193 ')+t.toFixed(2)+'%'; chg.className='chg '+(t>=0?'up':'down');
+ $('#mHigh').textContent=fmtUsd(Math.max(...d)); $('#mLow').textContent=fmtUsd(Math.min(...d)); $('#mVol').textContent=m.vol;
+ $('#mHold').textContent=fmt(S.wallet.assets[curTab]||0,4)+' '+curTab;
+ drawLine($('#mChart'),d,t>=0?'#22c55e':'#ef4444',true); }
+
+/* ================= KPIs (match reference visual) ================= */
+function walletTotal(){ let t=S.wallet.usd; Object.keys(S.wallet.assets).forEach(k=>{ if(MKT[k]) t+=S.wallet.assets[k]*MKT[k].p; }); return t; }
+let revSpark=Array.from({length:26},(_,i)=>20+Math.sin(i*.55)*8+Math.random()*5+i*.8);
+function renderKPIs(){ const total=walletTotal(); const leads=S.leads.length;
+ const icon=(ic,c1,c2)=>'<div class="kicon" style="background:linear-gradient(135deg,'+c1+'33,'+c2+'22);color:'+c1+';box-shadow:0 0 12px '+c1+'44">'+ic+'</div>';
+ $('#kpis').innerHTML=
+ '<div class="kpi" onclick="go(\'wallet\')"><div class="lbl">'+icon(IC.trend,'#38bdf8','#2563eb')+'Total Balance</div><div class="val">'+fmtUsd(total)+'</div><div class="sub">= PKR '+fmt(total*279.2,0)+' | \u20AC'+fmt(total*0.895)+'</div><div class="chg up">\u2191 +12.3%</div></div>'+
+ '<div class="kpi" onclick="go(\'leadpulse\')"><div class="lbl">'+icon(IC.users,'#60a5fa','#3b82f6')+'Total Leads</div><div class="val">'+(245770+leads).toLocaleString()+'</div><div class="sub">Verified: '+Math.round((245770+leads)*.806).toLocaleString()+'</div><div class="chg up">\u2191 +18.7%</div></div>'+
+ '<div class="kpi gold" onclick="go(\'points\')"><div class="lbl">'+icon(IC.star,'#fbbf24','#f59e0b')+'Points Balance</div><div class="val">'+S.points.balance.toLocaleString()+' <span style="font-size:13px">pts</span></div><div class="sub" style="display:flex;align-items:center;gap:5px;color:#fde68a">'+IC.crown+' Level: Gold Member</div><button class="btn goldb" style="margin-top:8px;padding:6px;font-size:10.5px" onclick="event.stopPropagation();go(\'points\')">View Rewards &#8594;</button></div>'+
+ '<div class="kpi purple" onclick="go(\'automation\')"><div class="lbl">'+icon(IC.rocket,'#c084fc','#a855f7')+'Active Campaigns</div><div class="val">'+(12+S.campaigns.length-1)+'</div><div class="sub">Running: '+S.campaigns.filter(c=>c.status==='Running').length+'</div><div class="chg up">\u2191 +20%</div></div>'+
+ '<div class="kpi" onclick="go(\'analytics\')"><div class="lbl">'+icon(IC.target,'#c084fc','#7c3aed')+'Revenue (30d)</div><div class="val">$48,750</div><div class="sub up">\u2191 +10.2% vs last month</div><div class="chg up">\u2191 +10.2%</div><canvas id="revSpark" style="position:absolute;right:10px;bottom:10px;width:86px;height:26px;opacity:.9"></canvas></div>';
+ drawLine($('#revSpark'),revSpark,'#22d3ee',true); }
+
+/* ================= OPS ================= */
+function renderOps(){ const box=(ic,c,v,l)=>'<div class="op"><div class="ic" style="background:'+c+'1f;color:'+c+';box-shadow:0 0 10px '+c+'33">'+ic+'</div><div class="v">'+v+'</div><div class="l">'+l+'</div></div>';
+ $('#opsGrid').innerHTML=box(IC.monitor,'#38bdf8','12','Devices Online')+box(IC.shield,'#a855f7','99.9%','Uptime')+box(IC.checkc,'#22c55e','AML Clear','Compliance')+box(IC.bolt,'#fbbf24','2.5s','Response'); }
+
+/* ================= LEADS ================= */
+function renderLeadStats(){ const li=(ic,c,n,l)=>'<div class="lead-stat"><div class="lt" style="color:'+c+'">'+ic+'<span style="background:'+c+'22;border:1px solid '+c+'55;color:'+c+';border-radius:8px;padding:0 5px;font-size:8.5px">'+n+'</span></div><div class="v">'+(l==='76,420'?'76,420':l.toLocaleString())+'</div><div style="font-size:9.5px;color:var(--mut)">'+(l==='76,420'?'Qualified':l===245780?'Leads Found':'Verified')+'</div></div>';
+ $('#leadStats').innerHTML=li(IC.search,'#38bdf8','1',245780)+li(IC.checkc,'#22c55e','12',198230)+li(IC.star,'#c084fc','12','76,420');
+ const d=Array.from({length:40},(_,i)=>52000+i*900+Math.sin(i*.6)*4200);
+ drawLine($('#leadSpark'),d,'#38bdf8',true); }
+function openCampaign(){ openModal(modalHead('Launch Campaign','target')+
+ '<label>Campaign name</label><input id="cmpName" placeholder="e.g. EMEA SaaS Outreach">\n'+
+ '<label>Target industry</label><select id="cmpInd"><option>Fintech</option><option>SaaS</option><option>E-commerce</option><option>Manufacturing</option><option>Healthcare</option></select>\n'+
+ '<label>Region</label><select id="cmpReg"><option>Global</option><option>APAC</option><option>EMEA</option><option>Americas</option><option>MENA</option></select>\n'+
+ '<div class="form-note">Demo mode: campaign is queued locally. Live launch requires connected data-provider credentials.</div>\n'+
+ '<div class="m-actions"><button class="btn buy" onclick="launchCampaign()">Launch \u2192</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>'); }
+function launchCampaign(){ const n=$('#cmpName').value.trim(); if(!n)return toast('Enter a campaign name.');
+ S.campaigns.push({id:Date.now(),name:n,status:'Running',leads:Math.round(800+Math.random()*4000),sent:0,reply:0});
+ addAudit('Campaign launched: '+n); save(); closeModal(); toast('Campaign "'+n+'" launched (demo queue).'); renderKPIs(); if($('#page-automation').classList.contains('active'))RENDER.automation(); }
+function addLead(){ openModal(modalHead('Add Lead','leads')+
+ '<label>Full name</label><input id="nlName"><label>Company</label><input id="nlCo">\n'+
+ '<label>Email</label><input id="nlMail" placeholder="name@example.com"><label>Country</label><input id="nlCountry">\n'+
+ '<label>Industry</label><input id="nlInd"><label>Stage</label><select id="nlStage"><option>New</option><option>Contacted</option><option>Qualified</option><option>Proposal</option><option>Won</option><option>Lost</option></select>\n'+
+ '<div class="m-actions"><button class="btn blue" onclick="saveLead()">Save Lead</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>'); }
+function saveLead(){ const n=$('#nlName').value.trim(); if(!n)return toast('Name required.');
+ S.leads.unshift({id:Date.now(),name:n,company:$('#nlCo').value,email:$('#nlMail').value||'—',phone:'—',country:$('#nlCountry').value||'—',industry:$('#nlInd').value||'—',stage:$('#nlStage').value,score:Math.round(40+Math.random()*50)});
+ save(); closeModal(); toast('Lead "'+n+'" added.'); const ap=$('.page.active').id.replace('page-',''); if(RENDER[ap])RENDER[ap](); renderKPIs(); }
+function delLead(id){ if(!confirm('Delete this lead?'))return; S.leads=S.leads.filter(l=>l.id!==id); save(); toast('Lead deleted.'); const ap=$('.page.active').id.replace('page-',''); if(RENDER[ap])RENDER[ap](); renderKPIs(); }
+function scoreColor(s){ return s>=80?'#4ade80':s>=60?'#fcd34d':'#f87171'; }
+</script>
+
+<script>
+/* ================= WHATSAPP ================= */
+function renderWA(){ const w=S.waCounters;
+ $('#waStats').innerHTML=[['#38bdf8','Messages Sent',w.sent.toLocaleString(),'+24%'],['#22c55e','Delivered',w.delivered.toLocaleString(),'+98%'],['#c084fc','Replies',w.replies.toLocaleString(),'+17%']]
+ .map(x=>'<div class="wa-stat"><div class="v" style="color:'+x[0]+'">'+x[2]+'</div><div class="l">'+x[1]+'</div><div class="up" style="font-size:10px;font-weight:700">\u2191 '+x[3]+'</div></div>').join('');
+ $('#waFaces').innerHTML=S.chats.slice(0,5).map(c=>'<div class="avatar" title="'+c.from+'"><img src="data:image/png;base64,'+AV_CONTACTS[c.av]+'" alt="'+c.from+'"></div>').join('')+'<span class="more-pill">+1.2K more</span>'; }
+function renderChatList(){ $('#waList').innerHTML=S.chats.map(c=>'<div class="wa-contact'+(c.id===S.activeChat?' active':'')+'" onclick="openChat('+c.id+')"><div class="wa-av"><img src="data:image/png;base64,'+AV_CONTACTS[c.av]+'"></div><div style="min-width:0"><b style="font-size:11.5px">'+c.from+'</b><br><small style="color:var(--mut);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:120px">'+c.msgs[c.msgs.length-1].t+'</small></div></div>').join(''); renderChatBox(); }
+function openChat(id){ S.activeChat=id; save(); renderChatList(); }
+function renderChatBox(){ const c=S.chats.find(x=>x.id===S.activeChat)||S.chats[0];
+ $('#waChat').innerHTML=c.msgs.map(m=>'<div class="msg '+m.d+'">'+m.t+'</div>').join(''); const b=$('#waChat'); b.scrollTop=b.scrollHeight; }
+function waSend(){ const inp=$('#waInput'); const t=inp.value.trim(); if(!t)return; const c=S.chats.find(x=>x.id===S.activeChat);
+ c.msgs.push({d:'out',t}); S.waCounters.sent++; save(); inp.value=''; renderChatList();
+ setTimeout(()=>{ c.msgs.push({d:'in',t:'Thanks! Our team will get back to you shortly. (auto-reply, demo)'}); S.waCounters.replies++; save(); if($('#page-whatsapp').classList.contains('active'))renderChatList(); },1600); }
+
+/* ================= WALLET (double-entry local ledger) ================= */
+function ledgerAdd(type,amount,asset,note){ S.txs.unshift({id:'TX-'+(1000+S.txs.length+1),type,amount,asset,note,status:'completed',time:new Date().toLocaleString()});
+ S.audits.unshift({t:new Date().toLocaleString(),a:'Creed Bixby',act:type+' '+fmt(amount)+' '+asset,ip:'10.0.4.12'}); save(); }
+function openWalletTx(kind){ const titles={deposit:'Deposit Funds',withdraw:'Withdraw Funds',transfer:'Internal Transfer'};
+ openModal(modalHead(titles[kind],'wallet')+
+ '<label>Amount (USD)</label><input id="txAmt" type="number" min="1" step="0.01" placeholder="0.00">\n'+
+ (kind==='withdraw'?'<label>Destination</label><select id="txDest"><option>Bank transfer</option><option>Easypaisa</option><option>JazzCash</option><option>USDT (TRC-20)</option></select>':
+  kind==='deposit'?'<label>Source</label><select id="txDest"><option>Stripe card</option><option>Bank transfer</option><option>BTC on-chain</option><option>USDT (TRC-20)</option></select>':
+  '<label>To account</label><select id="txDest"><option>Business wallet</option><option>Operations wallet</option></select>')+
+ '<div class="form-note">Demo ledger: entries are stored locally in your browser with persistent transaction IDs. No real funds move.</div>\n'+
+ '<div class="m-actions"><button class="btn '+(kind==='withdraw'?'sell':'blue')+'" onclick="execWalletTx(\''+kind+'\')">Confirm</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>'); }
+function execWalletTx(kind){ const a=parseFloat($('#txAmt').value); if(!a||a<=0)return toast('Enter a valid amount.');
+ const dest=$('#txDest').value;
+ if(kind==='deposit'){ S.wallet.usd+=a; ledgerAdd('deposit',a,'USD','via '+dest); toast(fmtUsd(a)+' deposited (demo).'); }
+ else if(kind==='withdraw'){ if(a>S.wallet.usd)return toast('Insufficient USD balance.'); S.wallet.usd-=a; ledgerAdd('withdraw',a,'USD','to '+dest); toast(fmtUsd(a)+' withdrawal queued to '+dest+' (demo).'); }
+ else { if(a>S.wallet.usd)return toast('Insufficient USD balance.'); S.wallet.usd-=a; ledgerAdd('transfer',a,'USD','to '+dest); toast(fmtUsd(a)+' transferred to '+dest+' (demo).'); }
+ closeModal(); refreshWallet(); renderKPIs(); }
+function openTrade(side){ const m=MKT[curTab]; const sym=curTab;
+ openModal(modalHead((side==='buy'?'Buy ':'Sell ')+sym+' / USDT','trade')+
+ '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:8px"><span>Price: <b style="color:var(--txt)">'+fmtUsd(m.p)+'</b></span><span>Available: <b style="color:var(--txt)">'+fmtUsd(S.wallet.usd)+'</b></span></div>\n'+
+ '<label>Amount ('+sym+')</label><input id="trAmt" type="number" min="0" step="any" placeholder="0.0000">\n'+
+ '<div class="form-note">Demo mode: orders update the local paper portfolio only. Live trading requires an authorized exchange API key.</div>\n'+
+ '<div class="m-actions"><button class="btn '+(side==='buy'?'buy':'sell')+'" onclick="execTrade(\''+side+'\',\''+sym+'\')">Confirm '+(side==='buy'?'Buy':'Sell')+'</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>'); }
+function execTrade(side,sym){ const a=parseFloat($('#trAmt').value); if(!a||a<=0)return toast('Enter an amount.');
+ const cost=a*MKT[sym].p;
+ if(side==='buy'){ if(cost>S.wallet.usd)return toast('Insufficient USD balance.'); S.wallet.usd-=cost; S.wallet.assets[sym]=(S.wallet.assets[sym]||0)+a; ledgerAdd('trade',cost,'USD','BUY '+fmt(a,4)+' '+sym); toast('Bought '+fmt(a,4)+' '+sym+' (paper trade).'); }
+ else { if((S.wallet.assets[sym]||0)<a)return toast('Insufficient '+sym+' balance.'); S.wallet.usd+=cost; S.wallet.assets[sym]-=a; ledgerAdd('trade',cost,'USD','SELL '+fmt(a,4)+' '+sym); toast('Sold '+fmt(a,4)+' '+sym+' (paper trade).'); }
+ closeModal(); refreshWallet(); renderMarket(); renderKPIs(); if($('#page-trade').classList.contains('active'))RENDER.trade(); }
+function refreshWallet(){ const tot=walletTotal();
+ const wb=$('#wBalMini'); if(wb)wb.textContent=fmtUsd(tot);
+ const wm=$('#wAssetsMini'); if(wm)wm.innerHTML=['BTC','USDT','ETH'].map(k=>{ const m=MKT[k]; const v=S.wallet.assets[k]*m.p;
+  const chg=k==='USDT'?'+0.0%':(k==='BTC'?'+3.4%':'+2.1%');
+  return '<div class="asset-row"><div class="sym" style="background:'+m.c+'">'+m.s+'</div><div><b>'+k+'</b><br><small style="color:var(--mut)">'+fmt(S.wallet.assets[k],k==='USDT'?0:4)+'</small></div><div class="chg"><span class="up">'+chg+'</span><br><small style="color:var(--mut);font-weight:500">'+fmtUsd(v)+'</small></div></div>'; }).join('');
+ if($('#page-wallet').classList.contains('active'))RENDER.wallet(); }
+
+/* ================= POINTS & REWARDS ================= */
+const LEVELS=[['bronze','Bronze',0,'#d97706'],['silver','Silver',5000,'#94a3b8'],['gold','Gold',10000,'#fbbf24'],['platinum','Platinum',25000,'#e2e8f0']];
+function ptsEarn(pts,reason){ S.points.balance+=pts; S.points.ledger.unshift({id:'PT-'+(2000+S.points.ledger.length+1),type:'credit',pts,reason,time:new Date().toLocaleString(),status:'completed'}); save(); }
+function ptsSpend(pts,reason){ if(S.points.balance<pts)return false; S.points.balance-=pts; S.points.redeemed+=pts;
+ S.points.ledger.unshift({id:'PT-'+(2000+S.points.ledger.length+1),type:'debit',pts:-pts,reason,time:new Date().toLocaleString(),status:'completed'}); save(); return true; }
+function currentLevel(){ const b=S.points.balance; let l=LEVELS[0]; LEVELS.forEach(x=>{ if(b>=x[2])l=x; }); return l; }
+function openRedeem(){ const items=[['1 Month Pro Subscription',1200,'star'],['$25 Wallet Credit',2500,'wallet'],['20% Platform Discount',3000,'target'],['Dedicated AI Agent (7d)',4800,'auto']];
+ openModal(modalHead('Rewards Catalog','star')+'<div class="reward-grid">'+items.map(i=>
+ '<div class="reward-item" onclick="redeem(\''+i[0]+'\','+i[1]+')"><div class="ri-ic" style="color:#fcd34d">'+IC[i[2]]+'</div><b>'+i[0]+'</b><small>'+i[1].toLocaleString()+' pts</small></div>').join('')+'</div>\n'+
+ '<div class="form-note">Balance: <b style="color:#fcd34d">'+S.points.balance.toLocaleString()+' pts</b></div>\n<div class="m-actions"><button class="btn ghost" onclick="closeModal()">Close</button></div>'); }
+function redeem(name,cost){ if(!ptsSpend(cost,'Redeemed: '+name))return toast('Not enough points (need '+cost.toLocaleString()+' pts).');
+ if(name.includes('Wallet Credit')){ S.wallet.usd+=25; ledgerAdd('points-convert',25,'USD','Reward: '+name); }
+ toast('Redeemed "'+name+'" for '+cost.toLocaleString()+' pts.'); closeModal(); refreshWallet(); renderKPIs(); if($('#page-points').classList.contains('active'))RENDER.points(); }
+function openConvert(){ openModal(modalHead('Convert Points to Balance','wallet')+
+ '<label>Points to convert (100 pts = $1.00)</label><input id="cvAmt" type="number" min="100" step="100" placeholder="1000">\n'+
+ '<div class="form-note">Available: '+S.points.balance.toLocaleString()+' pts. Conversions are recorded in both the points ledger and wallet ledger.</div>\n'+
+ '<div class="m-actions"><button class="btn goldb" onclick="execConvert()">Convert</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>'); }
+function execConvert(){ const p=parseInt($('#cvAmt').value); if(!p||p<100)return toast('Minimum conversion is 100 pts.');
+ if(!ptsSpend(p,'Converted to wallet balance'))return toast('Not enough points.');
+ const usd=p/100; S.wallet.usd+=usd; ledgerAdd('points-convert',usd,'USD','Points conversion'); addAudit('Converted '+p.toLocaleString()+' pts to '+fmtUsd(usd));
+ closeModal(); toast(fmtUsd(usd)+' added to wallet.'); refreshWallet(); renderKPIs(); if($('#page-points').classList.contains('active'))RENDER.points(); }
+function earnBonus(kind){ const map={survey:[150,'Completed product survey'],referral:[500,'Successful referral: demo-user@example.com'],login:[25,'Daily login streak']};
+ const [pts,reason]=map[kind]; ptsEarn(pts,reason); toast('+'+pts+' pts — '+reason+'.'); renderKPIs(); if($('#page-points').classList.contains('active'))RENDER.points(); }
+function addAudit(act){ S.audits.unshift({t:new Date().toLocaleString(),a:'Creed Bixby',act,ip:'10.0.4.12'}); save(); }
+
+/* ================= SEARCH / DROPDOWNS ================= */
+function searchIndex(){ const ix=[];
+ Object.keys(MKT).forEach(k=>ix.push({t:k+' / USDT — '+fmtUsd(MKT[k].p),tag:'Market',fn:()=>{go('trade');setTab(k);}}));
+ S.leads.forEach(l=>ix.push({t:l.name+' — '+l.company,tag:'Lead · '+l.stage,fn:()=>{go('crm');}}));
+ S.chats.forEach(c=>ix.push({t:c.from,tag:'WhatsApp chat',fn:()=>{S.activeChat=c.id;go('whatsapp');}}));
+ S.campaigns.forEach(c=>ix.push({t:c.name,tag:'Campaign · '+c.status,fn:()=>go('automation')}));
+ S.txs.slice(0,8).forEach(x=>ix.push({t:x.id+' — '+x.type+' '+fmtUsd(x.amount),tag:'Transaction',fn:()=>go('wallet')}));
+ NAV.forEach(n=>ix.push({t:n[1],tag:'Feature',fn:()=>go(n[0])}));
+ return ix; }
+function bindSearch(){ const inp=$('#globalSearch'),drop=$('#searchDrop');
+ inp.addEventListener('input',()=>{ const q=inp.value.trim().toLowerCase();
+  if(q.length<2){drop.classList.remove('open');return;}
+  const res=searchIndex().filter(x=>x.t.toLowerCase().includes(q)).slice(0,8);
+  drop.innerHTML=res.length?res.map((r,i)=>'<div class="sd-item" data-i="'+i+'">'+r.t+'<small>'+r.tag+'</small></div>').join(''):'<div class="empty">No results for "'+q+'"</div>';
+  drop.classList.add('open');
+  $$('.sd-item').forEach(el=>el.onclick=()=>{ drop.classList.remove('open'); inp.value=''; res[+el.dataset.i].fn(); }); });
+ document.addEventListener('click',e=>{ if(!e.target.closest('.search')&&!e.target.closest('.search-drop'))drop.classList.remove('open'); }); }
+function toggleNotifs(e){ e.stopPropagation(); const ql=S.leads.find(l=>l.stage==='Qualified');
+ openModal(modalHead('Notifications','bell')+
+ [['#ef4444','New qualified lead: '+(ql?ql.name+' — score '+ql.score:'—')],['#fbbf24','3 devices reported elevated response time (2.9s avg)'],['#22c55e','Nightly reconciliation passed — 0 mismatches']]
+ .map(n=>'<div class="ai-row"><span style="color:'+n[0]+'">'+IC.check+'</span>'+n[1]+'</div>').join('')+
+ '<div class="m-actions"><button class="btn ghost" onclick="closeModal()">Close</button></div>'); $('#notifCnt').textContent='0'; }
+function toggleUserMenu(e){ e.stopPropagation(); openModal(modalHead('Administrator','crm')+
+ '<div class="ai-row"><div class="avatar" style="width:34px;height:34px"><img src="data:image/png;base64,'+AV_ADMIN+'"></div><div><b>Creed Bixby</b><br><small style="color:var(--mut)">Super Admin · creed.bixby@playbeat.digital</small></div></div>\n'+
+ '<div class="form-note">RBAC roles enabled for this account: full platform administration, finance approvals, security audits.</div>\n'+
+ '<div class="m-actions"><button class="btn blue" onclick="closeModal();go(\'security\')">Security &amp; Access</button><button class="btn ghost" onclick="closeModal()">Close</button></div>'); }
+
+/* ================= AI list ================= */
+function renderAI(){ $('#aiList').innerHTML=[['#4ade80','Lead Quality: 92%'],['#4ade80','Campaign ROI: 312%'],['#4ade80','Growth Trend: +45%']].map(a=>'<div class="ai-row"><span style="color:'+a[0]+'">'+IC.check+'</span>'+a[1]+'</div>').join(''); }
+</script>
+
+<script>
+/* ================= PAGE RENDERERS ================= */
+function txTable(list){ if(!list.length)return '<div class="empty">No transactions yet. Make a deposit to start the ledger.</div>';
+ return '<table class="tx-table"><tr><th>ID</th><th>Type</th><th>Amount</th><th>Note</th><th>Status</th><th>Time</th></tr>'+
+ list.map(t=>'<tr><td>'+t.id+'</td><td style="text-transform:capitalize">'+t.type+'</td><td class="pill '+(t.type==='withdraw'||t.type==='transfer'?'deb':'cred')+'">'+fmtUsd(t.amount)+'</td><td style="color:var(--mut)">'+t.note+'</td><td><span class="pill ok">'+t.status+'</span></td><td style="color:var(--mut)">'+t.time+'</td></tr>').join('')+'</table>'; }
+
+const RENDER={
+trade(){ $('#page-trade').innerHTML='<div class="page-head"><h2>Trade &amp; Exchange</h2><p>Paper-trading portfolio with live simulated quotes. <span class="demo-tag">DEMO DATA — NO REAL TRADES</span></p></div>'+
+ '<div class="two-col"><div class="panel"><div class="p-head"><h3>'+curTab+' / USDT <span class="badge">LIVE MARKET</span></h3><span class="demo-tag" style="margin-left:auto">DEMO DATA</span></div>'
+ +'<div class="tabs">'+Object.keys(MKT).map(k=>'<div class="tab'+(k===curTab?' active':'')+'" onclick="setTab(\''+k+'\');RENDER.trade()">'+k+'</div>').join('')+'</div>'
+ +'<div class="chart-wrap" style="height:220px"><canvas id="tradeChart"></canvas></div>'
+ +'<div class="trade-btns"><button class="btn buy" onclick="openTrade(\'buy\')">Buy '+curTab+'</button><button class="btn sell" onclick="openTrade(\'sell\')">Sell '+curTab+'</button></div></div>'
+ +'<div class="panel"><div class="p-head"><h3>Order History</h3></div>'+txTable(S.txs.filter(t=>t.type==='trade').slice(0,15))+'</div></div>';
+ drawLine($('#tradeChart'),mktData[curTab],trend[curTab]>=0?'#22c55e':'#ef4444',true); },
+bi(){ const dev=Array.from({length:24},(_,i)=>8+Math.sin(i*.7)*3+Math.random()*2);
+ $('#page-bi').innerHTML='<div class="page-head"><h2>Business Intelligence</h2><p>Operations telemetry (simulated).</p></div>'+
+ '<div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><div class="lbl">Devices Online</div><div class="val">12</div><div class="sub up">All healthy</div></div><div class="kpi purple"><div class="lbl">Uptime (30d)</div><div class="val">99.9%</div></div><div class="kpi"><div class="lbl">Avg Response</div><div class="val">2.5s</div><div class="sub up">\u2193 0.3s vs yesterday</div></div><div class="kpi gold"><div class="lbl">AML Compliance</div><div class="val" style="font-size:19px">Cleared</div><div class="sub">Last screening: 2h ago</div></div></div>'+
+ '<div class="two-col"><div class="panel"><div class="p-head"><h3>Network Activity (24h)</h3></div><div style="height:200px"><canvas id="biChart"></canvas></div></div>'+
+ '<div class="panel"><div class="p-head"><h3>Global Device Map</h3></div><canvas id="biMap"></canvas><div class="legend"><span><i style="background:#22c55e"></i>Online</span><span><i style="background:#fbbf24"></i>Warning</span><span><i style="background:#ef4444"></i>Offline</span></div></div></div>';
+ drawLine($('#biChart'),dev,'#a855f7',true); setTimeout(drawMap,30); },
+leadpulse(){ renderLeadsPage(); },
+whatsapp(){ $('#page-whatsapp').innerHTML='<div class="page-head"><h2>WhatsApp Communication Hub</h2><p>Official Business Platform integration. <span class="demo-tag">SANDBOX MODE</span></p></div>'+
+ '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="lbl">Messages Sent</div><div class="val">'+S.waCounters.sent.toLocaleString()+'</div><div class="sub up">\u2191 +24%</div></div><div class="kpi"><div class="lbl">Delivered</div><div class="val">'+S.waCounters.delivered.toLocaleString()+'</div><div class="sub up">\u2191 +98% delivery rate</div></div><div class="kpi"><div class="lbl">Replies</div><div class="val">'+S.waCounters.replies.toLocaleString()+'</div><div class="sub up">\u2191 +17%</div></div></div>'+
+ '<div class="panel"><div class="wa-body" style="height:420px"><div class="wa-list" id="waList"></div>'+
+ '<div class="wa-chat"><div class="chat-msgs" id="waChat"></div><div class="chat-input"><input id="waInput" placeholder="Type a message..." onkeydown="if(event.key===\'Enter\')waSend()"><button class="btn blue" style="flex:0 0 auto;padding:8px 16px" onclick="waSend()">Send</button></div></div></div></div>';
+ renderChatList(); },
+wallet(){ const tot=walletTotal();
+ $('#page-wallet').innerHTML='<div class="page-head"><h2>Wallet &amp; Payments</h2><p>Double-entry local ledger. <span class="demo-tag">DEMO — NO REAL FUNDS</span></p></div>'+
+ '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="lbl">Available Balance</div><div class="val">'+fmtUsd(tot)+'</div><div class="sub">= PKR '+fmt(tot*279.2,0)+'</div></div><div class="kpi purple"><div class="lbl">Crypto Value</div><div class="val">'+fmtUsd(tot-S.wallet.usd)+'</div><div class="sub">BTC \u00B7 ETH \u00B7 USDT \u00B7 SOL \u00B7 BNB</div></div><div class="kpi gold"><div class="lbl">Pending Points Value</div><div class="val">'+S.points.pending.toLocaleString()+' pts</div><div class="sub up">Convertible at 100 pts = $1</div></div></div>'+
+ '<div class="panel"><div class="p-head"><h3>Quick Actions</h3></div><div class="w-actions"><button class="btn blue" onclick="openWalletTx(\'deposit\')">&#8595; Deposit</button><button class="btn sell" onclick="openWalletTx(\'withdraw\')">&#8593; Withdraw</button><button class="btn purpleb" onclick="openWalletTx(\'transfer\')">&#8646; Transfer</button><button class="btn goldb" onclick="openConvert()">&#9733; Convert Points</button></div>'+
+ '<div id="wAssetsMini"></div></div>'+
+ '<div class="panel" style="margin-top:14px"><div class="p-head"><h3>Transaction History</h3></div>'+txTable(S.txs.slice(0,20))+'</div>';
+ refreshWallet(); },
+points(){ const lv=currentLevel(); const next=LEVELS[Math.min(LEVELS.indexOf(lv)+1,LEVELS.length-1)];
+ const prog=lv[0]==='platinum'?100:Math.min(100,Math.round((S.points.balance-lv[2])/(next[2]-lv[2])*100));
+ $('#page-points').innerHTML='<div class="page-head"><h2>Points &amp; Rewards</h2><p>The PlayBeat loyalty engine — earn, redeem and convert.</p></div>'+
+ '<div class="two-col"><div class="gold-card"><div style="display:flex;gap:16px;align-items:center"><svg class="big-star" width="64" height="64" viewBox="0 0 24 24" fill="#fbbf24"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7-6.2-3.6L5.8 21l1.4-7L2 9.4l7-.8z"/></svg>'+
+ '<div><div style="font-size:11px;color:#fde68a;letter-spacing:1px">POINTS BALANCE</div><div class="pts-big">'+S.points.balance.toLocaleString()+' pts</div><div class="lvl-badge" style="margin-top:6px">'+IC.star+' '+lv[1].toUpperCase()+' MEMBER</div></div></div>'+
+ '<div style="margin-top:14px;font-size:11px;color:#fde68a">Progress to '+(next[1])+' — '+prog+'%</div><div class="pbar" style="background:rgba(0,0,0,.35);margin-top:5px"><i style="width:'+prog+'%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></i></div>'+
+ '<div class="trade-btns" style="margin-top:14px"><button class="btn goldb" onclick="openRedeem()">Redeem Rewards</button><button class="btn buy" onclick="openConvert()">Convert to Balance</button></div></div>'+
+ '<div class="panel"><div class="p-head"><h3>Membership Levels</h3></div>'+LEVELS.map(x=>'<div class="ai-row" style="'+(x[0]===lv[0]?'border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)':'')+'"><span style="color:'+x[3]+'">'+IC.star+'</span><b style="flex:1">'+x[1]+'</b><small style="color:var(--mut)">'+(x[2]===0?'Entry level':'\u2265 '+x[2].toLocaleString()+' pts')+'</small>'+(x[0]===lv[0]?'<span class="pill ok">CURRENT</span>':'')+'</div>').join('')+'</div></div>'+
+ '<div class="panel" style="margin-top:14px"><div class="p-head"><h3>Earn Points</h3></div><div class="reward-grid" style="grid-template-columns:repeat(3,1fr)">'+
+ [['Complete survey','+150','survey'],['Refer a business','+500','referral'],['Daily login streak','+25','login']].map(e=>'<div class="reward-item" onclick="earnBonus(\''+e[2]+'\')"><div class="ri-ic" style="color:#4ade80">'+IC.check+'</div><b>'+e[0]+'</b><small>'+e[1]+' pts</small></div>').join('')+'</div></div>'+
+ '<div class="panel" style="margin-top:14px"><div class="p-head"><h3>Rewards</h3></div><div class="reward-grid" style="grid-template-columns:repeat(4,1fr)">'+
+ [['Digital Subscriptions','From 1,200 pts','star'],['Platform Discounts','From 3,000 pts','target'],['Wallet Credits','From 2,500 pts','wallet'],['Special Rewards','Limited editions','zap']].map(r=>'<div class="reward-item" onclick="openRedeem()"><div class="ri-ic" style="color:#fcd34d">'+IC[r[2]]+'</div><b>'+r[0]+'</b><small>'+r[1]+'</small></div>').join('')+'</div></div>'+
+ '<div class="panel" style="margin-top:14px"><div class="p-head"><h3>Points Ledger</h3></div>'+
+ (S.points.ledger.length?'<table class="tx-table"><tr><th>ID</th><th>Type</th><th>Points</th><th>Reason</th><th>Time</th></tr>'+S.points.ledger.slice(0,15).map(p=>'<tr><td>'+p.id+'</td><td style="text-transform:capitalize">'+p.type+'</td><td class="pill '+(p.pts>0?'cred':'deb')+'">'+(p.pts>0?'+':'')+p.pts+'</td><td style="color:var(--mut)">'+p.reason+'</td><td style="color:var(--mut)">'+p.time+'</td></tr>').join('')+'</table>':'<div class="empty">No points activity yet — earn your first points above.</div>')+'</div>'; },
+crm(){ renderLeadsPage(); },
+automation(){ $('#page-automation').innerHTML='<div class="page-head"><h2>Automation</h2><p>Workflow automations and campaign orchestration.</p></div>'+
+ '<div class="panel" style="margin-bottom:14px"><div class="p-head"><h3>Campaigns</h3><button class="btn buy" style="flex:0 0 auto;padding:7px 14px;font-size:11px" onclick="openCampaign()">+ Launch Campaign</button></div>'+
+ (S.campaigns.length?'<table class="tx-table"><tr><th>Campaign</th><th>Status</th><th>Leads</th><th>Sent</th><th>Reply rate</th></tr>'+S.campaigns.map(c=>'<tr><td><b>'+c.name+'</b></td><td><span class="pill '+(c.status==='Running'?'ok':'pend')+'">'+c.status+'</span></td><td>'+c.leads.toLocaleString()+'</td><td>'+c.sent.toLocaleString()+'</td><td class="up">'+c.reply+'%</td></tr>').join('')+'</table>':'<div class="empty">No campaigns yet.</div>')+'</div>'+
+ '<div class="panel"><div class="p-head"><h3>Workflow Automations</h3></div>'+
+ [['leadscore','AI Lead Scoring','Auto-score inbound leads every 15 min'],['whatsapp','WhatsApp Auto-Reply','Approved templates for after-hours replies'],['report','Weekly AI Report','Monday 8:00 — performance digest to admins'],['followup','Follow-up Scheduler','Queue reminders for stale proposals'],['points','Loyalty Multiplier','1.5x points on Gold-tier purchases']].map(a=>
+ '<div class="ai-row"><span style="color:#38bdf8">'+IC.auto+'</span><div style="flex:1"><b>'+a[1]+'</b><br><small style="color:var(--mut)">'+a[2]+'</small></div>'+
+ '<button class="btn '+(S.autotoggles[a[0]]?'buy':'ghost')+'" style="flex:0 0 auto;padding:6px 16px;font-size:11px" onclick="S.autotoggles.'+a[0]+'=!S.autotoggles.'+a[0]+';save();RENDER.automation()">'+(S.autotoggles[a[0]]?'ON':'OFF')+'</button></div>').join('')+'</div>'; },
+analytics(){ const rev=Array.from({length:30},(_,i)=>1200+i*180+Math.sin(i*.5)*400);
+ $('#page-analytics').innerHTML='<div class="page-head"><h2>Analytics &amp; Reports</h2><p>AI-assisted business intelligence (simulated dataset).</p></div>'+
+ '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><div class="lbl">Lead Quality</div><div class="val">92%</div><div class="sub up">\u2191 4 pts vs last month</div></div><div class="kpi purple"><div class="lbl">Campaign ROI</div><div class="val">312%</div><div class="sub up">\u2191 Best: Q4 APAC Fintech</div></div><div class="kpi gold"><div class="lbl">Growth Trend</div><div class="val up">+45%</div><div class="sub">Projected next quarter</div></div></div>'+
+ '<div class="two-col"><div class="panel"><div class="p-head"><h3>Revenue (30d)</h3></div><div style="height:220px"><canvas id="anChart"></canvas></div></div>'+
+ '<div class="panel"><div class="p-head"><h3>AI Recommendations</h3><span class="badge blue">BETA</span></div><div class="ai-list">'+
+ [['Increase WhatsApp follow-ups in EMEA — reply rate +22% potential'],['Move budget to Qualified-stage leads — score \u226580 converts 3.1x better'],['Launch referral program in Gold tier — projected +8% retention'],['Review 2 devices with warning status in EU cluster']].map(r=>'<div class="ai-row"><span style="color:#22c55e">'+IC.up+'</span>'+r[0]+'</div>').join('')+'</div></div></div>';
+ drawLine($('#anChart'),rev,'#22d3ee',true); },
+security(){ $('#page-security').innerHTML='<div class="page-head"><h2>Security &amp; Access</h2><p>RBAC roles, audit trail and session controls (demo).</p></div>'+
+ '<div class="panel" style="margin-bottom:14px"><div class="p-head"><h3>Active Sessions</h3></div><div class="ai-list"><div class="ai-row"><span style="color:#22c55e">'+IC.shield+'</span><div style="flex:1"><b>This device — Chrome on macOS</b><br><small style="color:var(--mut)">Karachi, PK · 10.0.4.12 · current session</small></div><span class="pill ok">ACTIVE</span></div><div class="ai-row"><span style="color:#fbbf24">'+IC.shield+'</span><div style="flex:1"><b>iPhone 16 — PlayBeat App</b><br><small style="color:var(--mut)">Last seen 2h ago</small></div><button class="btn sell" style="flex:0 0 auto;padding:5px 12px;font-size:10.5px" onclick="toast(\'Session revoked (demo).\')">Revoke</button></div></div></div>'+
+ '<div class="panel"><div class="p-head"><h3>Audit Log</h3></div><table class="tx-table"><tr><th>Time</th><th>Actor</th><th>Action</th><th>IP</th></tr>'+S.audits.slice(0,15).map(a=>'<tr><td style="color:var(--mut)">'+a.t+'</td><td>'+a.a+'</td><td>'+a.act+'</td><td style="color:var(--mut)">'+a.ip+'</td></tr>').join('')+'</table></div>'; },
+settings(){ $('#page-settings').innerHTML='<div class="page-head"><h2>Settings</h2><p>Workspace configuration (stored locally in demo mode).</p></div>'+
+ '<div class="panel"><div class="p-head"><h3>Workspace</h3></div>'+
+ '<label style="font-size:11px;color:var(--mut)">Organization</label><input style="width:100%;background:rgba(16,28,60,.9);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);margin:5px 0 12px" value="PLAYBEAT DIGITAL (PRIVATE) LIMITED">'+
+ '<label style="font-size:11px;color:var(--mut)">Domain</label><input style="width:100%;background:rgba(16,28,60,.9);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);margin:5px 0 12px" value="playbeat.digital">'+
+ '<div class="m-actions"><button class="btn blue" onclick="toast(\'Workspace settings saved (demo).\')">Save</button>'+
+ '<button class="btn sell" onclick="if(confirm(\'Reset all demo data?\')){localStorage.removeItem(\'playbeat.v2\');location.reload()}">Reset Demo Data</button></div></div>'; },
+help(){ $('#page-help').innerHTML='<div class="page-head"><h2>Help &amp; Support</h2><p>Guides for the PlayBeat ecosystem.</p></div>'+
+ '<div class="panel"><div class="p-head"><h3>Frequently Asked</h3></div><div class="ai-list">'+
+ [['How do I connect a live exchange API key?','Open Trade &amp; Exchange \u2192 API Keys (requires admin role). Enter keys server-side only.'],
+  ['Is my wallet balance real money?','No. This environment runs in DEMO mode — all balances and trades are simulated paper records stored in your browser.'],
+  ['How are points earned?','Purchases, referrals, approved tasks and loyalty multipliers per membership level.'],
+  ['Can I export my leads?','Yes — CRM supports JSON export of the current workspace.']].map(q=>'<details style="border:1px solid var(--line);border-radius:10px;padding:11px 13px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">'+q[0]+'</summary><p style="font-size:12px;color:var(--mut);margin-top:8px;line-height:1.55">'+q[1]+'</p></details>').join('')+'</div></div>'; }};
+
+function renderLeadsPage(){ const f=S.leadFilter||{};
+ let rows=S.leads.filter(l=>(!f.q||(l.name+l.company+l.country+l.industry).toLowerCase().includes(f.q))&&(!f.stage||l.stage===f.stage)&&(!f.ind||l.industry===f.ind));
+ $('#page-leadpulse').innerHTML='<div class="page-head"><h2>LeadPulse21 — Global Lead Intelligence</h2><p>Worldwide business discovery, waterfall enrichment and AI qualification. <span class="demo-tag">DEMO DATASET</span></p></div>'+
+ '<div class="toolbar"><input placeholder="Search name, company, country..." value="'+(f.q||'')+'" oninput="S.leadFilter=Object.assign(S.leadFilter||{},{q:this.value});renderLeadsPage()">'+
+ '<select onchange="S.leadFilter=Object.assign(S.leadFilter||{},{stage:this.value});renderLeadsPage()"><option value="">All stages</option>'+['New','Contacted','Qualified','Proposal','Won','Lost'].map(s=>'<option '+(f.stage===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'+
+ '<select onchange="S.leadFilter=Object.assign(S.leadFilter||{},{ind:this.value});renderLeadsPage()"><option value="">All industries</option>'+[...new Set(S.leads.map(l=>l.industry))].map(s=>'<option '+(f.ind===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'+
+ '<button class="btn blue" style="flex:0 0 auto" onclick="addLead()">+ Add Lead</button><button class="btn buy" style="flex:0 0 auto" onclick="openCampaign()">Launch Campaign</button></div>'+
+ '<div class="panel"><table class="lead-table"><tr><th>Name</th><th>Company</th><th>Country</th><th>Industry</th><th>Stage</th><th>Score</th><th></th></tr>'+
+ rows.map(l=>'<tr><td><b>'+l.name+'</b><br><small style="color:var(--mut)">'+l.email+'</small></td><td>'+l.company+'</td><td>'+l.country+'</td><td>'+l.industry+'</td><td>'+l.stage+'</td><td><span class="score-pill" style="background:'+scoreColor(l.score)+'22;color:'+scoreColor(l.score)+'">'+l.score+'</span></td><td><button class="btn sell" style="padding:4px 10px;font-size:10.5px" onclick="delLead('+l.id+')">Delete</button></td></tr>').join('')+
+ '</table>'+(rows.length?'':'<div class="empty">No leads match the current filters.</div>')+'</div>'; }
+
+/* ================= INIT ================= */
+window.addEventListener('resize',()=>{ renderMarket(); drawMap(); const ap=$('.page.active').id.replace('page-',''); if(RENDER[ap]&&ap!=='dashboard')RENDER[ap](); else renderKPIs(); });
+buildNav(); buildTabs(); renderKPIs(); renderMarket(); renderOps(); renderLeadStats(); renderWA(); renderAI(); refreshWallet(); bindSearch();
+simTick(); setInterval(simTick,2500); setInterval(drawMap,80);
+setInterval(()=>{ const b=$('#wfBar'); if(b){ const p=97.5+Math.random()*1.9; b.style.width=p+'%'; $('#wfPct').textContent=p.toFixed(1)+'%'; } },3000);
+</script>
+</body>
+</html>
