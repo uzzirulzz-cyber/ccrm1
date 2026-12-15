@@ -1,13 +1,18 @@
 # PlayBeat Sales Agent — Operational Setup (nxtgen control plane)
 
-This repository runs the PlayBeat sales agent: email + WhatsApp inbox and
-outbound channels, plus a scheduled operations cycle.
+This repository runs the PlayBeat sales agent control cycle against Cloudflare D1.
+The first safe release scans CRM inbound messages, reconciles consent-qualified
+contacts, creates follow-up drafts only, and writes a daily ledger report. It does
+not send prospecting messages or infer revenue.
 
 ## 1. Schedule
 
 `.github/workflows/sales-agent.yml` runs at 00:00, 08:00 and 16:00 PKT
 (03:00, 11:00 and 19:00 UTC). The workflow calls
-`npx tsx salesagent/cycle.ts`.
+`npx tsx salesagent/cycle.ts`. The current cycle performs D1 preflight, inbox
+scan, consent-gated draft creation (maximum 20 per run), event deduplication,
+and a daily report. Owner report email is sent only when all three mail bridge
+secrets are configured. No outbound prospecting is sent by this initial release.
 
 ## 2. Required GitHub Actions secrets
 
@@ -24,8 +29,9 @@ Add these under Repository Settings → Secrets and variables → Actions.
 | META_WEBHOOK_VERIFY_TOKEN | Meta webhook verification |
 | OWNER_REPORT_EMAIL | Daily report recipient |
 
-Optional: RESEND_API_KEY, SENDER_FROM, META_WABA_ID, TRONGRID_API_KEY,
-IMAP_HOST, IMAP_PORT, IMAP_USER, IMAP_PASS.
+Optional: SALES_AGENT_D1_ID (defaults to the provisioned sales ledger),
+CRM_D1_ID (defaults to the provisioned CRM database), META_WABA_ID,
+TRONGRID_API_KEY, IMAP_HOST, IMAP_PORT, IMAP_USER, IMAP_PASS.
 
 Never paste secrets into source files or commit them. Rotate any credential
 previously exposed in chat.
@@ -78,5 +84,9 @@ The intended endpoints are:
 - POST /api/polar/checkout
 - POST /api/polar/products remains blocked (403)
 
-Before enabling the scheduled workflow, confirm the cycle implementation and
-all required secrets exist. Do not run an incomplete workflow.
+The scheduled cycle is implemented in `salesagent/cycle.ts`. Add the required
+GitHub Actions secrets before enabling/running it. The first release is deliberately
+draft-only: outbound sending, WhatsApp replies, and TRC-20 payment verification
+remain disabled until their verified consent, webhook and chain adapters are
+implemented and tested. Never mark a payment as revenue based on a deposit or
+an unverified transaction.
