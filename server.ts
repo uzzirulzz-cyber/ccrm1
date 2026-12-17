@@ -998,56 +998,58 @@ async function bootstrap() {
     }
   });
 
-  app.post('/api/polar/products', async (req, res) => {
-    try {
-      const { organizationId, name, description, priceUsdCents, recurringInterval } = req.body ?? {};
-      const parsedInterval =
-        recurringInterval === 'month' || recurringInterval === 'year' ? recurringInterval : null;
-      const product = await createPolarVerifiedProduct({
-        organizationId: String(organizationId || ''),
-        name: String(name || ''),
-        description: typeof description === 'string' ? description : undefined,
-        priceUsdCents: Number(priceUsdCents),
-        recurringInterval: parsedInterval,
-      });
-      const dbState = loadDb();
-      appendAudit(
-        dbState,
-        'Polar Gateway',
-        `Published verified Polar product "${product.name}" (${product.id})`
-      );
-      saveDb(dbState);
-      const overview = await getPolarVerifiedOverview();
-      return res.status(201).json({ product, overview });
-    } catch (err: any) {
-      return res.status(400).json({ error: err?.message || 'Failed to create Polar product.' });
-    }
+  // Polar catalog mutation is permanently disabled by PlayBeat financial policy.
+  app.all('/api/polar/products', (_req, res) => {
+    return res.status(403).json({
+      error: 'POLAR_CATALOG_MUTATION_DISABLED',
+      message: 'Polar is payments-only. Product, price, discount and catalog mutations are disabled.',
+    });
   });
 
   app.post('/api/polar/checkout', async (req, res) => {
     try {
       const productId = String(req.body?.productId || '').trim();
+      const quoteRef = String(req.body?.quoteRef || '').trim();
+      const clientAccepted = req.body?.clientAccepted === true;
       const rawEmail = typeof req.body?.customerEmail === 'string' ? req.body.customerEmail.trim() : '';
-      if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
-        return res.status(400).json({ error: 'Invalid customer email format.' });
+      if (!clientAccepted || !quoteRef) {
+        return res.status(403).json({ error: 'CHECKOUT_REQUIRES_ACCEPTED_QUOTE', message: 'A written client acceptance and accepted quoteRef are required before checkout.' });
+      }
+      if (!rawEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(rawEmail)) {
+        return res.status(400).json({ error: 'A valid customer email is required.' });
+      }
+      const cfToken = (process.env['CLOUDFLARE_API_TOKEN'] || '').trim();
+      const cfAccount = (process.env['CLOUDFLARE_ACCOUNT_ID'] || '').trim();
+      const salesDb = (process.env['SALES_AGENT_D1_ID'] || '6d05b990-0dbc-4a7a-b416-0cab5cd8aea9').trim();
+      if (!cfToken || !cfAccount) {
+        return res.status(503).json({ error: 'QUOTE_LEDGER_UNAVAILABLE', message: 'Cloudflare D1 credentials are required to verify accepted quotations.' });
+      }
+      const ledgerResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cfAccount}/d1/database/${salesDb}/query`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${cfToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql: 'SELECT id,sku,price,status FROM quotes WHERE reference=? LIMIT 1', params: [quoteRef] }),
+      });
+      const ledgerPayload = await ledgerResponse.json() as any;
+      if (!ledgerResponse.ok || !ledgerPayload.success) {
+        return res.status(503).json({ error: 'QUOTE_LEDGER_UNAVAILABLE' });
+      }
+      const acceptedQuote = ledgerPayload.result?.[0]?.results?.[0];
+      if (!acceptedQuote || String(acceptedQuote.status).toLowerCase() !== 'accepted') {
+        return res.status(403).json({ error: 'QUOTE_NOT_ACCEPTED', message: 'The quote reference does not have accepted status in the sales ledger.' });
       }
       const successUrl = `${getAppUrl()}/?polar_checkout=success&checkout_id={CHECKOUT_ID}`;
       const session = await createPolarCheckoutSession({
         productId,
         successUrl,
-        ...(rawEmail ? { customerEmail: rawEmail } : {}),
+        customerEmail: rawEmail,
       });
       if (!session.url.startsWith('https://')) {
         throw new Error('Polar returned an invalid checkout URL.');
       }
       const dbState = loadDb();
-      appendAudit(
-        dbState,
-        'Polar Gateway',
-        `Created verified Polar checkout ${session.id} for product ${productId}`
-      );
+      appendAudit(dbState, 'Polar Gateway', `Created checkout ${session.id} for accepted quote ${quoteRef}`);
       saveDb(dbState);
-      return res.status(201).json(session);
+      return res.status(201).json({ ...session, quoteRef, sku: acceptedQuote.sku });
     } catch (err: any) {
       return res.status(400).json({ error: err?.message || 'Failed to create Polar checkout.' });
     }
